@@ -2,7 +2,7 @@
   <img src=".github/banner.png" alt="UHF TV" width="100%">
 </p>
 
-<h3 align="center">A television that runs on your own computer.</h3>
+<h3 align="center">Local web TV player. Next.js + SQLite.</h3>
 
 <p align="center">
   <img alt="Next.js" src="https://img.shields.io/badge/NEXT.JS-0a0a09?style=flat-square&logo=nextdotjs&logoColor=f4f4f0">
@@ -11,13 +11,14 @@
   <img alt="Runs locally" src="https://img.shields.io/badge/RUNS-LOCALLY-ff3b1f?style=flat-square&labelColor=0a0a09">
 </p>
 
-Open it and something is already playing. Down the sidebar there's motorsport, boxing, cartoons, 47,000 tech
-videos, design and style. Press `S` and it drops you into
-something at random, mid-broadcast, like flipping channels.
+UHF TV is a Next.js app that plays video from a local SQLite library in the browser.
 
-- **No account, no feed.** A hand-picked set of channels, kept in a database on your machine.
-- **Plays most things.** YouTube, live HLS channels, M3U playlists, MP4 and embeds.
-- **Made for the keyboard.** Surf, search and go fullscreen without the mouse.
+- **Sources:** YouTube, live HLS, M3U playlists, MP4, iframe embeds.
+- **Library:** 50,000+ videos plus live channels, with full-text search.
+- **Playback:** autoplay on launch, auto next, random seek (`S`), keyboard control.
+- **Network:** binds to `127.0.0.1`. No account or telemetry.
+
+Website: https://uhf-tv.vercel.app
 
 ## Quick start
 
@@ -30,9 +31,9 @@ npm run dev
 
 Then open http://127.0.0.1:3456. `npm run build && npm start` for a production build.
 
-## What's on
+## Sections
 
-| | Section | What you'll find |
+| Group | Section | Contents |
 | --- | --- | --- |
 | **Style** | Style | How to dress, tailoring, brands and culture, Japanese fashion channels |
 | | Watches & Shoes | Watches, boots and shoes |
@@ -55,12 +56,12 @@ Then open http://127.0.0.1:3456. `npm run build && npm start` for a production b
 | | Ambient / PiP | Cab-view trains, space, nature |
 
 The tech sections and Culture are built from [HackerTube](https://hackertube.org) and
-[TristanTube](https://karpathy.ai/tristan-tube/). Thanks to both; see [Catalogs](#catalogs).
+[TristanTube](https://karpathy.ai/tristan-tube/). See [Catalogs](#catalogs).
 
-There's also a link to [Lulu-fm](https://lulu-fm.vercel.app) for music.
+The sidebar also links to [Lulu-fm](https://lulu-fm.vercel.app) (music).
 
-The style, design and training channels are listed in [`lib/picks.ts`](lib/picks.ts). Edit that file to make
-it yours. New uploads are picked up every few hours.
+The style, design and training channels are listed in [`lib/picks.ts`](lib/picks.ts). Edit that file to change
+them. New uploads are fetched every few hours.
 
 ## Keys
 
@@ -77,8 +78,8 @@ it yours. New uploads are picked up every few hours.
 
 Shortcuts are off while you type. Mute can't reach inside third-party embeds.
 
-Two switches change how it plays: **Auto next**, beside the player, rolls on to the next item when one ends;
-**Under 20 min**, at the top, hides longer videos.
+- **Auto next** (beside the player): plays the next item when one ends.
+- **Under 20 min** (top bar): hides longer videos.
 
 ## Optional keys
 

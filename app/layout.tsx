@@ -8,7 +8,7 @@ const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", weight: ["400", "500"
 
 export const metadata: Metadata = {
   title: "UHF TV",
-  description: "Personal desktop television",
+  description: "Local web TV player",
   appleWebApp: { capable: true, title: "UHF TV", statusBarStyle: "black" },
 };
 

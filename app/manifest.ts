@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "UHF TV",
     short_name: "UHF TV",
-    description: "Personal desktop television",
+    description: "Local web TV player",
     start_url: "/",
     display: "standalone",
     background_color: "#0a0a09",
