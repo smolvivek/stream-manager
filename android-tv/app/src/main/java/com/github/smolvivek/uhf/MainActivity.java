@@ -1,0 +1,344 @@
+package com.github.smolvivek.uhf;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AbsListView;
+import android.widget.BaseAdapter;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The dial: pick a section from the rail at the top, then walk its channels with the D-pad.
+ * Select one and it plays full screen, where channel up/down keeps moving through the section.
+ */
+public class MainActivity extends Activity {
+
+    private Library.Session session;
+    private final List<TextView> chips = new ArrayList<>();
+    private ListView list;
+    private Adapter adapter;
+    private TextView status;
+    private TextView heading;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        session = Library.Session.get();
+
+        String server = ServerStore.get(this);
+        if (server == null) {
+            startActivity(new Intent(this, SetupActivity.class));
+            finish();
+            return;
+        }
+        session.server = server;
+
+        setContentView(buildUi());
+        loadSections();
+    }
+
+    private View buildUi() {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Ui.BLACK);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(Ui.dp(this, 24), Ui.dp(this, 16), Ui.dp(this, 24), 0);
+
+        LinearLayout brandRow = new LinearLayout(this);
+        brandRow.setOrientation(LinearLayout.HORIZONTAL);
+        brandRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView brand = Ui.text(this, "UHF", 22f, Ui.WHITE, false);
+        brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        TextView sub = Ui.text(this, "TV", 14f, Ui.MUTED, false);
+        brandRow.addView(brand);
+        brandRow.addView(sub);
+        TextView spacer = new TextView(this);
+        brandRow.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+        heading = Ui.text(this, "", 12f, Ui.SIGNAL, true);
+        brandRow.addView(heading);
+        header.addView(brandRow);
+
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setClipToPadding(false);
+        LinearLayout rail = new LinearLayout(this);
+        rail.setOrientation(LinearLayout.HORIZONTAL);
+        rail.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 10));
+        scroll.addView(rail, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        header.addView(scroll);
+
+        View rule = new View(this);
+        rule.setBackgroundColor(Ui.LINE);
+        header.addView(rule, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        root.addView(header);
+
+        list = new ListView(this);
+        list.setBackgroundColor(Ui.BLACK);
+        list.setDivider(null);
+        list.setDividerHeight(0);
+        list.setPadding(Ui.dp(this, 14), Ui.dp(this, 6), Ui.dp(this, 14), Ui.dp(this, 28));
+        list.setClipToPadding(false);
+        list.setSelector(new android.graphics.drawable.ColorDrawable(0));
+        adapter = new Adapter();
+        list.setAdapter(adapter);
+        list.setOnItemClickListener((parent, view, position, id) -> play(position));
+        list.setOnScrollListener(new AbsListView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(AbsListView view, int state) {}
+
+            @Override
+            public void onScroll(AbsListView view, int first, int visible, int total) {
+                if (total > 0 && first + visible >= total - 8) loadMore();
+            }
+        });
+
+        FrameLayout body = new FrameLayout(this);
+        body.addView(list, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        status = Ui.text(this, "CONNECTING…", 12f, Ui.MUTED, true);
+        status.setPadding(Ui.dp(this, 28), Ui.dp(this, 24), 0, 0);
+        body.addView(status);
+        root.addView(body, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        this.rail = rail;
+        return root;
+    }
+
+    private LinearLayout rail;
+
+    private void loadSections() {
+        Api.get(session.server + "/api/library", Library::sections, (sections, error) -> {
+            if (error != null) {
+                status.setText("NO SIGNAL · " + error.toUpperCase());
+                status.setTextColor(Ui.SIGNAL);
+                return;
+            }
+            session.sections = sections;
+            session.setSection(0);
+            buildChips();
+            chips.get(0).requestFocus();
+        });
+    }
+
+    private void buildChips() {
+        rail.removeAllViews();
+        chips.clear();
+        for (int i = 0; i < session.sections.size(); i++) {
+            Library.Section section = session.sections.get(i);
+            TextView chip = Ui.chip(this, section.label + "  " + section.count);
+            final int index = i;
+            chip.setOnFocusChangeListener((v, hasFocus) -> {
+                if (hasFocus) select(index);
+            });
+            chip.setOnClickListener(v -> {
+                select(index);
+                if (!session.items.isEmpty()) {
+                    list.requestFocus();
+                    list.setSelection(0);
+                }
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.rightMargin = Ui.dp(this, 8);
+            rail.addView(chip, params);
+            chips.add(chip);
+        }
+    }
+
+    private void select(int index) {
+        if (index < 0 || index >= session.sections.size()) return;
+        boolean changed = index != session.sectionIndex || session.items.isEmpty();
+        for (int i = 0; i < chips.size(); i++) chips.get(i).setSelected(i == index);
+        Library.Section section = session.sections.get(index);
+        heading.setText(section.group == null ? "LIBRARY" : section.group.toUpperCase());
+        if (!changed) return;
+        session.setSection(index);
+        adapter.notifyDataSetChanged();
+        list.setSelection(0);
+        status.setVisibility(View.VISIBLE);
+        status.setText("TUNING…");
+        status.setTextColor(Ui.MUTED);
+        loadMore();
+    }
+
+    private void loadMore() {
+        if (session.loading) return;
+        session.ensure(session.items.size(), (ignored, error) -> {
+            status.setTextColor(Ui.MUTED);
+            if (error != null) {
+                status.setTextColor(Ui.SIGNAL);
+                status.setText("NO SIGNAL · " + error.toUpperCase());
+            } else if (session.items.isEmpty()) {
+                status.setText("NOTHING IN THIS SECTION YET");
+            } else {
+                status.setVisibility(View.GONE);
+            }
+            adapter.notifyDataSetChanged();
+        });
+    }
+
+    private void play(int position) {
+        if (position < 0 || position >= session.items.size()) return;
+        session.index = position;
+        startActivity(new Intent(this, PlayerActivity.class));
+    }
+
+    private void stepSection(int delta) {
+        int next = Math.max(0, Math.min(session.sectionIndex + delta, session.sections.size() - 1));
+        if (next == session.sectionIndex) return;
+        select(next);
+        if (next < chips.size()) chips.get(next).requestFocus();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            switch (event.getKeyCode()) {
+                case KeyEvent.KEYCODE_CHANNEL_UP:
+                case KeyEvent.KEYCODE_PAGE_UP:
+                    stepSection(-1);
+                    return true;
+                case KeyEvent.KEYCODE_CHANNEL_DOWN:
+                case KeyEvent.KEYCODE_PAGE_DOWN:
+                    stepSection(1);
+                    return true;
+                case KeyEvent.KEYCODE_MENU:
+                case KeyEvent.KEYCODE_SETTINGS:
+                    startActivity(new Intent(this, SetupActivity.class));
+                    return true;
+                default:
+                    break;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String saved = ServerStore.get(this);
+        if (saved == null) return;
+        if (session.server != null && !saved.equals(session.server)) {
+            session.clear();
+            session.server = saved;
+            loadSections();
+        } else if (session.sections.isEmpty()) {
+            loadSections();
+        }
+    }
+
+    // ---------------------------------------------------------------- rows
+
+    private class Adapter extends BaseAdapter {
+        @Override
+        public int getCount() {
+            return session.items.size();
+        }
+
+        @Override
+        public Object getItem(int position) {
+            return session.items.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            Row row = convertView instanceof Row ? (Row) convertView : new Row(MainActivity.this);
+            row.bind(session.items.get(position), position);
+            return row;
+        }
+    }
+
+    private class Row extends LinearLayout {
+
+        private final ImageView thumb;
+        private final TextView title;
+        private final TextView meta;
+        private final TextView badge;
+
+        Row(Context context) {
+            super(context);
+            setOrientation(HORIZONTAL);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setBackground(Ui.rowBackground(context));
+            setPadding(Ui.dp(context, 10), Ui.dp(context, 7), Ui.dp(context, 12), Ui.dp(context, 7));
+
+            thumb = new ImageView(context);
+            thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            thumb.setBackgroundColor(Ui.PANEL);
+            addView(thumb, new LinearLayout.LayoutParams(Ui.dp(context, 128), Ui.dp(context, 72)));
+
+            LinearLayout words = new LinearLayout(context);
+            words.setOrientation(VERTICAL);
+            title = Ui.text(context, "", 16f, Ui.WHITE, false);
+            title.setSingleLine(true);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            meta = Ui.text(context, "", 10f, Ui.MUTED, true);
+            meta.setSingleLine(true);
+            words.addView(title);
+            words.addView(meta);
+            LinearLayout.LayoutParams wordsParams = new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            wordsParams.leftMargin = Ui.dp(context, 12);
+            wordsParams.rightMargin = Ui.dp(context, 12);
+            addView(words, wordsParams);
+
+            badge = Ui.text(context, "", 10f, Ui.MUTED, true);
+            badge.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+            addView(badge, new LinearLayout.LayoutParams(
+                    Ui.dp(context, 56), ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+
+        void bind(Library.Item item, int position) {
+            title.setText(item.title);
+            title.setTextColor(Ui.rowColors(Ui.WHITE));
+            meta.setText(line(item));
+            meta.setTextColor(Ui.rowColors(Ui.MUTED));
+            badge.setText(badge(item));
+            badge.setTextColor(Ui.rowColors(item.isLive ? Ui.SIGNAL : Ui.MUTED));
+            String url = !item.youtubeId.isEmpty()
+                    ? "https://i.ytimg.com/vi/" + item.youtubeId + "/mqdefault.jpg"
+                    : item.logo;
+            if (url == null || url.isEmpty()) thumb.setImageDrawable(null);
+            else ImageLoader.into(thumb, url);
+        }
+
+        private String line(Library.Item item) {
+            String channel = item.channel == null || item.channel.isEmpty() ? item.type : item.channel;
+            return channel.toUpperCase();
+        }
+
+        private String badge(Library.Item item) {
+            if (item.isLive) return "LIVE";
+            if (item.durationSeconds <= 0) return "";
+            int seconds = item.durationSeconds;
+            int hours = seconds / 3600;
+            int minutes = (seconds % 3600) / 60;
+            if (hours > 0) return hours + "H " + String.format("%02d", minutes) + "M";
+            return minutes + "M";
+        }
+    }
+}

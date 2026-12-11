@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="uhf_black">#0A0A09</color>
+    <color name="uhf_panel">#161614</color>
+    <color name="uhf_line">#2A2A27</color>
+    <color name="uhf_white">#F4F4F0</color>
+    <color name="uhf_muted">#84847F</color>
+    <color name="uhf_signal">#FF3B1F</color>
+    <color name="uhf_caution">#FFC400</color>
+</resources>

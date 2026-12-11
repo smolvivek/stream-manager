@@ -72,6 +72,7 @@ them. New uploads are fetched every few hours.
 | `/` | Search |
 | `←` `→` | Back / forward 5 seconds |
 | `J` `L` | Back / forward 10 seconds |
+| `Space` | Play / pause |
 | `T` | Theatre mode (`Esc` leaves) |
 | `F` | Fullscreen |
 | `M` | Mute |
@@ -117,6 +118,21 @@ from anywhere, as long as the computer is awake.
 3. On the phone, open `https://my-mac.tail1234.ts.net:3456`. On iOS, Share → Add to Home Screen.
 
 Use `serve`, never `funnel`: `funnel` would put the app on the public internet.
+
+## Watch on an Android TV
+
+There is a TV app in [`android-tv`](android-tv): full screen, channel numbers, and a remote that
+changes sections and channels the way a television does. It is a companion — it reads the library
+from this server, so anything you add here shows up there.
+
+```bash
+cd android-tv
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Then enter this server's address on the TV (`http://192.168.1.10:3456`) and add the TV's hostname to
+`UHF_ALLOWED_HOSTS`, as below. See [`android-tv/README.md`](android-tv/README.md) for the remote map.
 
 ## Adding content
 

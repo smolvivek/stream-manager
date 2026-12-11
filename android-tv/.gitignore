@@ -1,0 +1,9 @@
+# Android build output and local machine settings
+.gradle/
+build/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.idea/
+*.iml
