@@ -22,7 +22,7 @@ type Log = (message: string) => void;
 
 async function download(url: string): Promise<string> {
   const response = await fetch(url, {
-    headers: { "User-Agent": "stream-manager/0.2 (personal library import)" },
+    headers: { "User-Agent": "uhf-tv/0.2 (personal library import)" },
     signal: AbortSignal.timeout(120_000),
     cache: "no-store",
   });

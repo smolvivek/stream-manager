@@ -14,7 +14,7 @@ const SOURCE_LINKS: Record<string, string> = {
   tristantube: "https://karpathy.ai/tristan-tube/",
   iptv: "https://github.com/iptv-org/iptv",
   motorsport: "https://www.youtube.com/@MotoGP",
-  picks: "https://github.com/smolvivek/stream-manager/blob/main/lib/picks.ts",
+  picks: "https://github.com/smolvivek/uhf-tv/blob/main/lib/picks.ts",
 };
 
 export default function SettingsModal({ templates, onSave, onLibraryChange, onClose }: {

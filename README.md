@@ -22,8 +22,8 @@ something at random, mid-broadcast, like flipping channels.
 ## Quick start
 
 ```bash
-git clone https://github.com/smolvivek/stream-manager.git
-cd stream-manager
+git clone https://github.com/smolvivek/uhf-tv.git
+cd uhf-tv
 npm install
 npm run dev
 ```
@@ -131,3 +131,7 @@ The server listens on `127.0.0.1` and the API rejects non-local and cross-site r
 The proxy will fetch any http(s) URL, so do not expose this app to a network.
 
 Only add streams you have the right to watch.
+
+## License
+
+[MIT](LICENSE). The videos, channels and catalogs belong to their owners.
