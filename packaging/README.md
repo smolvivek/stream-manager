@@ -8,7 +8,7 @@ Neither changes the design: the same app, the same `data/library.db`, the same `
 ## Docker
 
 ```bash
-docker run -d --name uhf-tv \
+docker run -d --name UHF-TV \
   -p 3456:3456 \
   -v uhf-data:/data \
   uhf-tv
@@ -59,7 +59,7 @@ Defaults, all overridable:
 | Variable | Default | |
 | --- | --- | --- |
 | `CTID` | next free | Container id |
-| `HOSTNAME` | `uhf-tv` | |
+| `CT_NAME` | `UHF-TV` | The container's name |
 | `CORES` / `RAM` / `DISK` | `2` / `2048` / `8` | The build wants the RAM; 2048 is comfortable |
 | `BRIDGE` | `vmbr0` | |
 | `STORAGE` | `local-lvm` | Where the container's disk goes |

@@ -3,7 +3,7 @@ services:
     image: ghcr.io/smolvivek/uhf-tv:latest
     # To build from this checkout instead, comment the image line out and uncomment:
     # build: .
-    container_name: uhf-tv
+    container_name: UHF-TV
     restart: unless-stopped
     ports:
       # The server, then point the TV app at http://<host-ip>:3456

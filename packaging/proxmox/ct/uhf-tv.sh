@@ -7,6 +7,8 @@ source "$_cs_boot" 2>/dev/null || source <(curl -fsSL "${COMMUNITY_SCRIPTS_CORE_
 # Source: https://github.com/smolvivek/uhf-tv
 
 APP="UHF TV"
+# The framework lowercases the container name by default; this is the name people see in Proxmox.
+HN="UHF-TV"
 var_tags="${var_tags:-media;iptv}"
 var_cpu="${var_cpu:-2}"
 var_ram="${var_ram:-2048}"

@@ -39,6 +39,8 @@ echo "${RELEASE}" >/opt/uhf-tv_version.txt
 msg_ok "Installed UHF TV"
 
 msg_info "Creating Service"
+hostnamectl set-hostname UHF-TV
+sed -i 's/^127\.0\.1\.1.*/127.0.1.1 UHF-TV/' /etc/hosts
 cat <<'EOF' >/etc/systemd/system/uhf-tv.service
 [Unit]
 Description=UHF TV

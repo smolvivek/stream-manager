@@ -14,7 +14,7 @@
 #   REF=<branch|tag|sha>   what to install            (default: main)
 #   REPO=smolvivek/uhf-tv  where to get it from
 #   CTID=                  container id               (default: next free)
-#   HOSTNAME=uhf-tv        container hostname
+#   CT_NAME=UHF-TV         container name
 #   CORES=2 RAM=2048 DISK=8
 #   BRIDGE=vmbr0 STORAGE=local-lvm TEMPLATE_STORAGE=local
 #   PORT=3456
@@ -26,7 +26,7 @@ APP="UHF TV"
 REPO="${REPO:-smolvivek/uhf-tv}"
 REF="${REF:-main}"
 PORT="${PORT:-3456}"
-HOST_NAME="${HOSTNAME:-uhf-tv}"
+CT_NAME="${CT_NAME:-UHF-TV}"
 CORES="${CORES:-2}"
 RAM="${RAM:-2048}"
 DISK="${DISK:-8}"
@@ -237,7 +237,7 @@ find_template
 
 echo
 echo "${B}${APP}${R} ${DIM}— Proxmox VE${R}"
-echo "  container   ${B}${CTID}${R} (${HOST_NAME}), Debian, unprivileged"
+echo "  container   ${B}${CTID}${R} (${CT_NAME}), Debian, unprivileged"
 echo "  resources   ${CORES} cores, ${RAM} MB RAM, ${DISK} GB on ${STORAGE}"
 echo "  network     eth0 on ${BRIDGE}, DHCP"
 echo "  software    ${REPO} @ ${REF}, served on port ${PORT}"
@@ -253,7 +253,7 @@ fi
 
 info "Creating container ${CTID}"
 pct create "$CTID" "$TEMPLATE_PATH" \
-  --hostname "$HOST_NAME" \
+  --hostname "$CT_NAME" \
   --cores "$CORES" \
   --memory "$RAM" \
   --rootfs "${STORAGE}:${DISK}" \
