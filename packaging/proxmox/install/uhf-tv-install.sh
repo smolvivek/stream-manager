@@ -54,6 +54,9 @@ Environment=UHF_DATA_DIR=/var/lib/uhf-tv
 ExecStart=/usr/bin/node /opt/uhf-tv/node_modules/next/dist/bin/next start -H 0.0.0.0 -p 3456
 Restart=always
 RestartSec=5
+# Next does not always let go of a long import on SIGTERM.
+KillSignal=SIGINT
+TimeoutStopSec=15
 
 [Install]
 WantedBy=multi-user.target

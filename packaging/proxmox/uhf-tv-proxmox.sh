@@ -144,6 +144,10 @@ Environment=PORT=${PORT}
 ExecStart=/usr/bin/node ${APP_DIR}/node_modules/next/dist/bin/next start -H 0.0.0.0 -p ${PORT}
 Restart=always
 RestartSec=5
+# Next does not always let go of a long import on SIGTERM; do not wait the default 90 seconds
+# for it, and use the signal a Control-C would send.
+KillSignal=SIGINT
+TimeoutStopSec=15
 
 [Install]
 WantedBy=multi-user.target
