@@ -450,7 +450,7 @@ export default function Dashboard() {
                 empty={
                   quick || favorites
                     ? "Nothing matches these filters."
-                    : view === "hackertube" || view === "tristantube"
+                    : viewById(view).group === "Tech" || view === "culture"
                       ? "This catalog couldn’t be downloaded. Check your connection, then use Settings → Refresh."
                       : "Nothing here yet. Use Add content."
                 }

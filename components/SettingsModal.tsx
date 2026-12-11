@@ -95,7 +95,9 @@ export default function SettingsModal({ templates, onSave, onLibraryChange, onCl
           </p>
         ))}
         {status && <p role="status" className="text-xs text-zinc-500">{status}</p>}
-        <p className="text-xs text-zinc-600">HackerTube data is ODC-By 1.0. TristanTube is built from Tristan’s channel list.</p>
+        <p className="text-xs text-zinc-600">The tech sections are built from two catalogs:{" "}
+          <a href={SOURCE_LINKS.hackertube} target="_blank" rel="noopener noreferrer" className="underline">HackerTube</a> (data under ODC-By 1.0) and{" "}
+          <a href={SOURCE_LINKS.tristantube} target="_blank" rel="noopener noreferrer" className="underline">TristanTube</a>, Tristan’s channel list.</p>
       </section>
 
       {playlists.length > 0 && (

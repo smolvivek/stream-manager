@@ -40,13 +40,22 @@ Then open http://127.0.0.1:3456. `npm run build && npm start` for a production b
 | **Sport** | Motorsport | Live TV, F1, MotoGP, motocross, rally, endurance, NASCAR and drift |
 | | Boxing & Football | Plus MMA, kickboxing and outdoor sport |
 | | Training | Bodybuilding, calisthenics, mobility, Olympic weightlifting |
-| **Tech** | HackerTube, TristanTube | Two large catalogs of tech videos |
+| **Tech** | Making | Workshop builds, machining, electronics, robots |
+| | Science | Physics, chemistry, biology, space |
+| | Code | Programming, systems, security, math |
+| | AI | Machine learning and data |
+| | Games & Graphics | Game development, demoscene, visual design |
+| | History & Ideas | Computing history, society, business |
 | **Off Duty** | Cartoons | Looney Tunes, Tom and Jerry, Hanna-Barbera, retro and anime channels |
 | | Comedy & Classic TV | |
+| | Culture | Arts, comedy, music, film |
 | | Movies, Shows & Anime | A free public-domain shelf, plus the TMDB catalog with a key |
 | | 15-Min Breaks | Short films, documentaries, sports highlights |
 | | News | World news |
 | | Ambient / PiP | Cab-view trains, space, nature |
+
+The tech sections and Culture are built from [HackerTube](https://hackertube.org) and
+[TristanTube](https://karpathy.ai/tristan-tube/). Thanks to both; see [Catalogs](#catalogs).
 
 There's also a link to [Lulu-fm](https://lulu-fm.vercel.app) for music.
 
@@ -113,8 +122,9 @@ can be set when adding it. Embeds are sandboxed; the shield button turns that of
 Downloaded automatically the first time the app runs. To refresh them, use Settings → Refresh or `npm run ingest`;
 your favorites are kept.
 
-- **TristanTube** (about 47,000 videos): read from the site's `videos.json`.
-- **HackerTube** (about 6,500 videos): read from the [official data export](https://hackertube.org/data) (ODC-By 1.0,
+- **[TristanTube](https://karpathy.ai/tristan-tube/)** (about 47,000 videos): Tristan's channel list, read from the
+  site's `videos.json`. Sorted into sections by channel, in [`lib/tech-sections.ts`](lib/tech-sections.ts).
+- **[HackerTube](https://hackertube.org)** (about 6,500 videos): sorted by its own subject areas. Read from the [official data export](https://hackertube.org/data) (ODC-By 1.0,
   credit HackerTube).
 - **Race videos**: the newest uploads from 26 series' own YouTube channels, for events no TV channel carries,
   refreshed each time the app starts. See `lib/motorsport.ts`.

@@ -2,6 +2,7 @@ import { getDb, upsertItems, type NewItem } from "./db";
 import { ingestIptv } from "./iptv";
 import { ingestMotorsport } from "./motorsport";
 import { ingestPicks } from "./picks";
+import { sectionForArea, sectionForChannel, type TechSection } from "./tech-sections";
 import { youtubeWatchUrl } from "./youtube";
 
 export const CURATION_SOURCES = ["hackertube", "tristantube", "iptv", "motorsport", "picks"] as const;
@@ -32,10 +33,10 @@ async function download(url: string): Promise<string> {
 
 type VideoSource = keyof typeof URLS;
 
-const videoItem = (source: VideoSource, id: string, rank: number) => ({
+const videoItem = (source: VideoSource, id: string, section: TechSection, rank: number) => ({
   id: `${source}:${id}`,
-  category: source,
-  tag: source,
+  category: section,
+  tag: section,
   source,
   type: "youtube" as const,
   url: youtubeWatchUrl(id),
@@ -59,7 +60,7 @@ export function parseTristanTube(text: string): NewItem[] {
     })
     .sort((a, b) => tierRank(a.channel?.tier) - tierRank(b.channel?.tier) || b.views - a.views)
     .map((v, rank) => ({
-      ...videoItem("tristantube", v.id, rank),
+      ...videoItem("tristantube", v.id, sectionForChannel(v.channel?.name), rank),
       title: v.title,
       channel: v.channel?.name,
       durationSeconds: v.duration || undefined,
@@ -74,6 +75,7 @@ interface HackerVideo {
   channel?: string;
   tags?: string[];
   content_type?: string;
+  categories?: { area: string }[];
   duration_s?: number;
 }
 
@@ -85,7 +87,7 @@ export function parseHackerTube(text: string): NewItem[] {
     .map((line) => JSON.parse(line) as HackerVideo)
     .filter((v) => v.vid && v.title)
     .map((v, rank) => ({
-      ...videoItem("hackertube", v.vid, rank),
+      ...videoItem("hackertube", v.vid, sectionForArea(v.categories?.[0]?.area), rank),
       title: v.title,
       channel: v.channel,
       durationSeconds: v.duration_s || undefined,
@@ -113,7 +115,18 @@ async function ingestVideos(source: VideoSource, log: Log): Promise<number> {
   const items = source === "tristantube" ? parseTristanTube(text) : parseHackerTube(text);
   if (!items.length) throw new Error("The dataset was empty; the site's format may have changed.");
   upsertItems(getDb(), items);
+  getDb().prepare("DELETE FROM meta WHERE key = ?").run(`resort:${source}`);
   return items.length;
+}
+
+/** Both catalogs share some videos. HackerTube's copy wins, as it has a subject for each one. */
+function dropDuplicates() {
+  getDb()
+    .prepare(
+      `DELETE FROM items WHERE source = 'tristantube' AND favorite = 0
+       AND youtubeId IN (SELECT youtubeId FROM items WHERE source = 'hackertube')`,
+    )
+    .run();
 }
 
 async function run(sources: readonly CurationSource[], log: Log): Promise<IngestResult> {
@@ -132,6 +145,7 @@ async function run(sources: readonly CurationSource[], log: Log): Promise<Ingest
       log(`${source} failed: ${(error as Error).message}`);
     }
   }
+  dropDuplicates();
   getDb().exec("ANALYZE");
   return { sources: result, stats: curationStats() };
 }
@@ -153,6 +167,10 @@ export function autoIngest() {
   if (state.autoIngestAt && Date.now() - state.autoIngestAt < REFRESH_MS) return;
   state.autoIngestAt = Date.now();
   const have = new Set(curationStats().map((s) => s.source));
-  const missing = CURATION_SOURCES.filter((s) => s === "motorsport" || s === "picks" || !have.has(s));
+  // Set by a migration when a catalog has to be downloaded again.
+  const stale = new Set(getDb().prepare("SELECT key FROM meta WHERE key LIKE 'resort:%'").pluck().all() as string[]);
+  const missing = CURATION_SOURCES.filter(
+    (s) => s === "motorsport" || s === "picks" || !have.has(s) || stale.has(`resort:${s}`),
+  );
   if (missing.length) void ingestCurations(missing, (m) => console.log(`[ingest] ${m}`));
 }

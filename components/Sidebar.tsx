@@ -1,19 +1,24 @@
 "use client";
 
-import { ArrowUpRight, Clapperboard, Coffee, DraftingCompass, Dumbbell, Flag, GraduationCap, Laugh, Music, Newspaper, Plus, Settings, Shirt, Terminal, Trophy, Tv, Watch, Waves } from "lucide-react";
+import { ArrowUpRight, Bot, Clapperboard, Code, Coffee, DraftingCompass, Drama, Dumbbell, Flag, FlaskConical, Gamepad2, Landmark, Laugh, Music, Newspaper, Plus, Settings, Shirt, Trophy, Tv, Watch, Waves, Wrench, type LucideIcon } from "lucide-react";
 import { VIEWS } from "@/lib/catalog";
 import type { CategoryId } from "@/lib/types";
 import Mark from "./Mark";
 import { IconButton, ghostButton } from "./ui";
 
-const ICONS = {
+const ICONS: Record<CategoryId, LucideIcon> = {
   style: Shirt,
   gear: Watch,
   design: DraftingCompass,
   motorsport: Flag,
   training: Dumbbell,
-  hackertube: Terminal,
-  tristantube: GraduationCap,
+  making: Wrench,
+  science: FlaskConical,
+  code: Code,
+  ai: Bot,
+  games: Gamepad2,
+  ideas: Landmark,
+  culture: Drama,
   cartoons: Tv,
   comedy: Laugh,
   sports: Trophy,

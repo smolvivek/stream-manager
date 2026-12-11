@@ -1,4 +1,5 @@
 import type { DB } from "./db";
+import { sectionForChannel } from "./tech-sections";
 
 /** Old (category, tag) → new, from when the sidebar was "Live Now" and "Retro TV". */
 const MOVES: [from: [string, string], to: [string, string]][] = [
@@ -48,7 +49,29 @@ const REPLACED_BY_CHANNELS = [
   "XsVJ8PCV-0M",
 ];
 
-const VERSION = "4";
+const VERSION = "5";
+
+/**
+ * The two tech catalogs used to be a section each; now their videos are filed by topic.
+ * TristanTube can be sorted from the channel name. HackerTube's subjects aren't stored, so its
+ * videos wait in History & Ideas until the catalog is downloaded again.
+ */
+function sortByTopic(db: DB) {
+  const old = "(category IN ('hackertube', 'tristantube') OR tag IN ('hackertube', 'tristantube'))";
+  const rows = db.prepare(`SELECT id, source, channel FROM items WHERE ${old}`).all() as {
+    id: string;
+    source: string;
+    channel: string | null;
+  }[];
+  const file = db.prepare("UPDATE items SET category = ?, tag = ? WHERE id = ?");
+  for (const row of rows) {
+    const section = row.source === "tristantube" ? sectionForChannel(row.channel ?? "") : "ideas";
+    file.run(section, section, row.id);
+  }
+  if (rows.some((r) => r.source === "hackertube")) {
+    db.prepare("INSERT OR REPLACE INTO meta VALUES ('resort:hackertube', '1')").run();
+  }
+}
 
 /** One-time move of an existing library to the genre layout. Favorites and added streams are kept. */
 export function migrate(db: DB) {
@@ -63,8 +86,7 @@ export function migrate(db: DB) {
     for (const [from, to] of MOVES) move.run(...to, ...from);
     const drop = db.prepare("DELETE FROM items WHERE source = 'seed' AND favorite = 0 AND youtubeId = ?");
     for (const youtubeId of REPLACED_BY_CHANNELS) drop.run(youtubeId);
-    // HackerTube and TristanTube moved out of 15-Min Breaks into their own views.
-    db.prepare("UPDATE items SET category = tag WHERE category = 'breaks' AND tag IN ('hackertube', 'tristantube')").run();
+    sortByTopic(db);
     db.prepare("INSERT OR REPLACE INTO meta VALUES ('schema', ?)").run(VERSION);
   }).immediate();
 }

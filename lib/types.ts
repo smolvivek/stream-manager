@@ -1,14 +1,14 @@
 export type StreamType = "hls" | "mp4" | "youtube" | "iframe";
 export const STREAM_TYPES: StreamType[] = ["hls", "mp4", "youtube", "iframe"];
 
-export type CategoryId = "style" | "gear" | "design" | "motorsport" | "cartoons" | "comedy" | "sports" | "training" | "hackertube" | "tristantube" | "news" | "movies" | "breaks" | "ambient";
+export type CategoryId = "style" | "gear" | "design" | "motorsport" | "cartoons" | "comedy" | "sports" | "training" | "making" | "science" | "code" | "ai" | "games" | "ideas" | "culture" | "news" | "movies" | "breaks" | "ambient";
 
 export interface Item {
   id: string;
   category: CategoryId;
   /** Sub-tag slug within the category (see lib/catalog.ts). */
   tag: string;
-  /** "seed", "user", "hackertube" or "tristantube". */
+  /** "seed", "user", or the catalog it came from. */
   source: string;
   title: string;
   channel?: string;
