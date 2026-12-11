@@ -1,5 +1,5 @@
 import { rewriteManifest } from "@/lib/proxy-url";
-import { isHttpUrl } from "@/lib/validate";
+import { isProxyableUrl } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   const target = query.get("url") ?? "";
   const referer = query.get("referer") ?? undefined;
   const userAgent = query.get("ua") ?? undefined;
-  if (!isHttpUrl(target)) return fail("Missing or invalid url parameter.", 400);
+  if (!isProxyableUrl(target)) return fail("Missing or invalid url parameter.", 400);
 
   const headers = new Headers({
     "User-Agent": userAgent || DEFAULT_UA,

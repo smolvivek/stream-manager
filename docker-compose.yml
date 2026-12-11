@@ -1,0 +1,29 @@
+services:
+  uhf-tv:
+    image: ghcr.io/smolvivek/uhf-tv:latest
+    # To build from this checkout instead, comment the image line out and uncomment:
+    # build: .
+    container_name: uhf-tv
+    restart: unless-stopped
+    ports:
+      # The server, then point the TV app at http://<host-ip>:3456
+      - "3456:3456"
+    volumes:
+      # data/library.db and everything you add lives here.
+      - uhf-data:/data
+    environment:
+      # A container has no idea what address the TV will use, so accept any Host header.
+      # The proxy still refuses loopback and link-local addresses.
+      UHF_ALLOWED_HOSTS: "*"
+      # Optional, see .env.example:
+      # TMDB_API_KEY: ""
+      # YOUTUBE_API_KEY: ""
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3456/api/now').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  uhf-data:

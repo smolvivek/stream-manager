@@ -12,6 +12,37 @@ export function isHttpUrl(value: string): boolean {
   }
 }
 
+const METADATA_HOSTS = new Set(["metadata.google.internal", "metadata.goog", "instance-data"]);
+
+/**
+ * The proxy fetches whatever URL it is handed, so it must not be a way to reach loopback or
+ * link-local addresses — cloud metadata (169.254.169.254) above all. Private LAN ranges stay
+ * allowed on purpose: an IPTV playlist on the local network is a normal source.
+ */
+export function isProxyableUrl(value: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (!["http:", "https:"].includes(url.protocol)) return false;
+
+  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (METADATA_HOSTS.has(host)) return false;
+  if (host === "localhost" || host.endsWith(".localhost")) return false;
+  if (host === "::1" || host === "::") return false;
+  if (host.startsWith("fe80:") || host.startsWith("fd00:ec2")) return false;
+
+  const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    if (a === 0 || a === 127) return false; // this host, this network
+    if (a === 169 && b === 254) return false; // link-local, cloud metadata
+  }
+  return true;
+}
+
 export const text = (value: unknown, max = 500) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
 export const fail = (error: string, status = 400) => Response.json({ error }, { status });
