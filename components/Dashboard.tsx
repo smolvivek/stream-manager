@@ -91,12 +91,17 @@ export default function Dashboard() {
     [playItem],
   );
 
-  // Something on screen from the first moment.
+  // Something on screen from the first moment: a different video every time the app opens.
   useEffect(() => {
     const mine = request.current;
     const from: ItemFilters = { category: "style", quick: false, favorites: false };
-    api<ItemPage>(itemsUrl(from, { limit: 1 })).then(
-      ({ items }) => mine === request.current && items[0] && playItem(items[0], 0, from),
+    const last = localStorage.getItem("last-opened") ?? "";
+    api<{ item: Item | null; index: number }>(itemsUrl(from, { random: 1, exclude: last })).then(
+      ({ item, index }) => {
+        if (mine !== request.current || !item) return;
+        localStorage.setItem("last-opened", item.id);
+        playItem(item, index, from);
+      },
       (err: Error) => setNotice(err.message),
     );
   }, [playItem]);
