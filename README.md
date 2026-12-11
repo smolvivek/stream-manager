@@ -1,8 +1,8 @@
 <p align="center">
-  <img src=".github/banner.png" alt="UHF TV: style, watches, design, sport, off duty" width="100%">
+  <img src=".github/banner.png" alt="UHF TV" width="100%">
 </p>
 
-<h3 align="center">A television for men's style and design. It runs on your own computer.</h3>
+<h3 align="center">A television that runs on your own computer.</h3>
 
 <p align="center">
   <img alt="Next.js" src="https://img.shields.io/badge/NEXT.JS-0a0a09?style=flat-square&logo=nextdotjs&logoColor=f4f4f0">
@@ -11,8 +11,8 @@
   <img alt="Runs locally" src="https://img.shields.io/badge/RUNS-LOCALLY-ff3b1f?style=flat-square&labelColor=0a0a09">
 </p>
 
-Open it and something is already playing: tailoring, a watch review, a house in Kyoto. When you want a change,
-there's motorsport, boxing, cartoons and 47,000 tech videos down the sidebar. Press `S` and it drops you into
+Open it and something is already playing. Down the sidebar there's motorsport, boxing, cartoons, 47,000 tech
+videos, design and style. Press `S` and it drops you into
 something at random, mid-broadcast, like flipping channels.
 
 - **No account, no feed.** A hand-picked set of channels, kept in a database on your machine.
