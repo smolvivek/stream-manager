@@ -9,6 +9,7 @@ import { IconButton, Toggle, ghostButton, primaryButton } from "./ui";
 
 export interface PlayerHandle {
   toggleMute: () => void;
+  togglePlay: () => void;
   seek: (seconds: number) => void;
   toggleFullscreen: () => void;
 }
@@ -93,7 +94,7 @@ export default function Player({ ref, ...props }: Props) {
     else frame.current?.requestFullscreen().catch(() => {});
   }, []);
 
-  useImperativeHandle(ref, () => ({ toggleMute: () => controls.current?.toggleMute(), seek: (seconds) => controls.current?.seek(seconds), toggleFullscreen }), [toggleFullscreen]);
+  useImperativeHandle(ref, () => ({ toggleMute: () => controls.current?.toggleMute(), togglePlay: () => controls.current?.togglePlay(), seek: (seconds) => controls.current?.seek(seconds), toggleFullscreen }), [toggleFullscreen]);
 
   const reload = () => setAttempt((n) => n + 1);
 

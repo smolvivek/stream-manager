@@ -181,6 +181,7 @@ export default function Dashboard() {
         ArrowRight: () => player.current?.seek(5),
         j: () => player.current?.seek(-10),
         l: () => player.current?.seek(10),
+        " ": () => player.current?.togglePlay(),
         s: tuneIn,
         t: () => {
           if (!playing) return;

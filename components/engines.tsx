@@ -24,6 +24,8 @@ export interface Controls {
   toggleMute: () => void;
   /** Jumps forward, or back when negative. */
   seek: (seconds: number) => void;
+  /** Play or pause, for keyboards and TV remotes. */
+  togglePlay: () => void;
 }
 
 export interface EngineProps {
@@ -97,6 +99,7 @@ export function VideoEngine(props: EngineProps) {
     onControls({
       toggleMute: () => (video.muted = !video.muted),
       seek: (seconds) => (video.currentTime = Math.max(0, video.currentTime + seconds)),
+      togglePlay: () => (video.paused ? video.play().catch(() => {}) : video.pause()),
     });
 
     if (type === "hls" && Hls.isSupported()) {
@@ -150,6 +153,7 @@ interface YTPlayer {
   getCurrentTime(): number;
   getPlayerState(): number;
   playVideo(): void;
+  pauseVideo(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   isMuted(): boolean;
   mute(): void;
@@ -226,6 +230,7 @@ export function YouTubeEngine(props: EngineProps) {
             onReady: () => {
               onControls({
                 toggleMute: () => (player!.isMuted() ? player!.unMute() : player!.mute()),
+                togglePlay: () => (player!.getPlayerState() === 1 ? player!.pauseVideo() : player!.playVideo()),
                 seek: (seconds) => {
                   const from = Date.now() - jump.at < 1000 ? jump.to : player!.getCurrentTime();
                   jump = { to: Math.max(0, from + seconds), at: Date.now() };
