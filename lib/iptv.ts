@@ -22,16 +22,6 @@ const CHANNELS: Channel[] = [
   ["talkSPORT.uk@SD", "sports", "tv"],
   ["NBCSportsNOW.us@SD", "sports", "tv"],
 
-  ["AajTak.in@HD", "news", "india"],
-  ["NDTVIndia.in@SD", "news", "india"],
-  ["NDTV.in@SD", "news", "india"],
-  ["ABPNews.in@SD", "news", "india"],
-  ["CNNNews18.in@SD", "news", "india"],
-  ["RepublicTV.in@SD", "news", "india"],
-  ["TV9Bharatvarsh.in@SD", "news", "india"],
-  ["TV9Marathi.in@SD", "news", "india"],
-  ["NDTVMarathi.in@SD", "news", "india"],
-
   ["RallyTV.us@SD", "motorsport", "rally"],
   ["RacerNetwork.us@SD", "motorsport", "tv"],
   ["RacerSelect.us@SD", "motorsport", "tv"],
