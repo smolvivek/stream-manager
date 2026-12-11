@@ -194,12 +194,15 @@ command -v pct >/dev/null 2>&1 || die "pct not found: run this on a Proxmox VE h
 find_template() {
   info "Looking for a Debian template"
   pveam update >/dev/null 2>&1 || warn "pveam update failed; using what is already cached"
+  local arch="amd64"
+  [[ "$(uname -m)" == "aarch64" ]] && arch="arm64"
+  local pattern="^debian-1[2-9]-standard_.*_${arch}\\.tar"
   local name
-  name="$(pveam available --section system 2>/dev/null | awk '{print $2}' | grep -E '^debian-1[2-9]-standard' | sort -V | tail -1)"
+  name="$(pveam available --section system 2>/dev/null | awk '{print $2}' | grep -E "$pattern" | sort -V | tail -1)"
   if [[ -z "$name" ]]; then
-    name="$(pveam list "$TEMPLATE_STORAGE" 2>/dev/null | awk '{print $1}' | sed 's#.*/##' | grep -E '^debian-1[2-9]-standard' | sort -V | tail -1)"
+    name="$(pveam list "$TEMPLATE_STORAGE" 2>/dev/null | awk '{print $1}' | sed 's#.*/##' | grep -E "$pattern" | sort -V | tail -1)"
   fi
-  [[ -n "$name" ]] || die "no Debian template found. Check 'pveam available --section system'."
+  [[ -n "$name" ]] || die "no Debian template for ${arch} found. Check 'pveam available --section system'."
 
   local listing
   listing="$(pveam list "$TEMPLATE_STORAGE" 2>/dev/null | awk '{print $1}')"
