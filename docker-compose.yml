@@ -1,0 +1,30 @@
+services:
+  uhf-tv:
+    image: ghcr.io/smolvivek/uhf-tv:latest
+    # To build from this checkout instead, comment the image line out and uncomment:
+    # build: .
+    container_name: UHF-TV
+    restart: unless-stopped
+    ports:
+      # The server, then point the TV app at http://<host-ip>:3456
+      - "3456:3456"
+    volumes:
+      # data/library.db and everything you add lives here.
+      - uhf-data:/data
+    environment:
+      # The address(es) the TV and browsers use to reach this server, comma separated, e.g.
+      #   UHF_ALLOWED_HOSTS=192.168.1.20,uhf.local docker compose up -d
+      # Any other Host header is refused. There is no login: keep the port on a network you trust.
+      UHF_ALLOWED_HOSTS: "${UHF_ALLOWED_HOSTS:-}"
+      # Optional, see .env.example:
+      # TMDB_API_KEY: ""
+      # YOUTUBE_API_KEY: ""
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3456/api/now').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  uhf-data:
