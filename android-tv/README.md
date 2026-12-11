@@ -26,6 +26,8 @@ it and plays what you pick. Add sources to the server and they appear here witho
 ```
 
 Pick a section on the rail, walk the channels with the D-pad, press OK: it plays full screen.
+Sections that carry tags get a second rail — Films has All, Bollywood, Tollywood and Hollywood — and
+every list asks the server for the newest upload first, with the age under each title.
 After that it behaves like a television — channel up/down keeps moving through the section and the
 on-screen display fades in with the title, the section, the channel number and `LIVE` where it
 applies.
@@ -41,10 +43,19 @@ applies.
 | `PAGE±` | Previous / next section | Next / previous channel |
 | `II` (play/pause) | — | Pause / resume |
 | `BACK` | Exit | Back to the library |
+| `SEARCH` | Search the library, then YouTube | — |
 | `MENU` | Server settings | Server settings |
 
 Some TV firmwares (Xiaomi Mi TV among them) keep `CH+`/`CH-` for their own tuner and never pass
 them to apps. `PAGE+`/`PAGE-` and the D-pad do the same thing, so the app still works there.
+
+## Search
+
+`SEARCH` on the rail, or the remote's search key, opens a box over the library. It asks
+`/api/search`, which runs the whole library — live channels included, films first — and falls back to
+YouTube for what the library does not hold. Those come back as ordinary items with `YouTube ·` in
+place of the channel name and play the same way. Results replace the list; `BACK` returns to the
+section you were on.
 
 ## Playback
 
