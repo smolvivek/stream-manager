@@ -284,15 +284,17 @@ export default function Dashboard() {
   const advance = channelMode && !!item && !!viewById(item.category).channelMode;
 
   const listVisible = stage && !theater;
+  /** On a phone held sideways, everything but the video gets out of the way. */
+  const videoOnly = stage && source ? "phone-landscape:hidden" : "";
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden md:flex-row">
-      <div className={theater ? "hidden" : "contents"}>
+      <div className={theater ? "hidden" : `contents ${videoOnly}`}>
         <Sidebar view={view} tag={tag} onSelect={navigate} onAdd={() => setModal("add")} onSettings={() => setModal("settings")} />
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className={`flex flex-wrap items-center gap-2 border-b border-zinc-800 px-4 py-2 ${theater ? "hidden" : ""}`}>
+        <header className={`flex flex-wrap items-center gap-2 border-b border-zinc-800 px-4 py-2 ${theater ? "hidden" : videoOnly}`}>
           {!stage && !catalog && playing && (
             <button onClick={() => setStage(true)} className={`${ghostButton} flex items-center gap-2`}>
               <ArrowLeft className="size-3.5" /> Player
@@ -303,7 +305,7 @@ export default function Dashboard() {
               <ArrowLeft className="size-3.5" /> {searching ? "Results" : "Catalog"}
             </button>
           )}
-          <label className="flex min-w-40 flex-1 items-center gap-2 border border-zinc-800 px-3 focus-within:border-zinc-100 sm:max-w-sm">
+          <label className="max-md:-order-2 flex min-w-40 flex-1 items-center gap-2 border border-zinc-800 px-3 focus-within:border-zinc-100 max-md:basis-3/5 sm:max-w-sm">
             <Search className="size-3.5 text-zinc-500" />
             <input
               ref={searchRef}
@@ -312,7 +314,7 @@ export default function Dashboard() {
               onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
               placeholder={catalog ? "SEARCH FILMS, SHOWS, ANIME  [/]" : "SEARCH LIBRARY  [/]"}
               aria-label="Search"
-              className="w-full bg-transparent py-1.5 text-sm outline-none placeholder:font-mono placeholder:text-[11px] placeholder:tracking-wider placeholder:text-zinc-600"
+              className="w-full bg-transparent py-1.5 text-sm outline-none! placeholder:font-mono placeholder:text-[11px] placeholder:tracking-wider placeholder:text-zinc-600"
             />
             {search && (
               <button onClick={() => updateSearch("")} aria-label="Clear search">
@@ -321,7 +323,7 @@ export default function Dashboard() {
             )}
           </label>
           {!catalog && !searching && <ChannelSelect key={`${view}-${tag}-${version}`} view={view} tag={tag} value={channel} onChange={(next) => { setChannel(next); setStage(false); }} />}
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center gap-2 max-md:contents">
             <IconButton label="Show favorites only" pressed={favorites} onClick={() => setFavorites(!favorites)}>
               <Star className={`size-4 ${favorites ? "fill-signal text-signal" : ""}`} />
             </IconButton>
@@ -329,7 +331,7 @@ export default function Dashboard() {
               <Timer className="size-3.5" /> Under 20 min
             </Toggle>
             {!catalog && (
-              <button onClick={tuneIn} title="Jump into something random, mid-broadcast (S)" className={`${primaryButton} flex items-center gap-2`}>
+              <button onClick={tuneIn} title="Jump into something random, mid-broadcast (S)" className={`${primaryButton} flex items-center gap-2 max-md:-order-1`}>
                 <Shuffle className="size-3.5" /> Tune In
               </button>
             )}
@@ -441,7 +443,7 @@ export default function Dashboard() {
           />
 
           {listVisible && (
-            <aside aria-label="Channels" className="flex h-[40%] w-full shrink-0 flex-col border-t border-zinc-800 lg:h-auto lg:w-96 lg:border-t-0 lg:border-l">
+            <aside aria-label="Channels" className="flex min-h-0 w-full flex-col border-t border-zinc-800 max-md:flex-1 md:h-[40%] md:shrink-0 lg:h-auto lg:w-96 lg:border-t-0 lg:border-l phone-landscape:hidden">
               <ItemList
                 key={`${filtersKey}-${version}`}
                 filters={filters}

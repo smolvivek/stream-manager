@@ -129,14 +129,14 @@ export default function Player({ ref, ...props }: Props) {
       className={
         mini
           ? "fixed right-4 bottom-4 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden border border-zinc-100 bg-zinc-950"
-          : "flex min-h-0 min-w-0 flex-1 flex-col"
+          : `flex min-w-0 flex-col md:min-h-0 md:flex-1 ${theater ? "min-h-0 flex-1" : "shrink-0"} phone-landscape:min-h-0 phone-landscape:flex-1`
       }
     >
-      <div className={mini ? "" : `flex min-h-0 flex-1 items-center justify-center ${theater ? "bg-black" : "p-4"}`}>
+      <div className={mini ? "" : `flex items-center justify-center md:min-h-0 md:flex-1 ${theater ? "min-h-0 flex-1 bg-black" : "md:p-4"} phone-landscape:min-h-0 phone-landscape:flex-1 phone-landscape:bg-black phone-landscape:p-0`}>
         <div
           ref={frame}
           className={`relative w-full overflow-hidden bg-black ${
-            mini ? "aspect-video" : theater ? "h-full" : "aspect-video max-h-full max-w-6xl border border-zinc-700"
+            mini ? "aspect-video" : theater ? "h-full" : "aspect-video max-w-6xl border-zinc-700 max-md:border-b md:max-h-full md:border phone-landscape:aspect-auto phone-landscape:h-full phone-landscape:border-0"
           }`}
         >
           {notice ? (
@@ -185,9 +185,9 @@ export default function Player({ ref, ...props }: Props) {
           </IconButton>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 border-t border-zinc-800 px-4 py-3">
+        <div className="flex flex-col gap-2 border-zinc-800 px-4 py-3 max-md:py-2 md:border-t phone-landscape:hidden">
           <div className="min-w-0">
-            <h1 title={source?.title} className="line-clamp-2 text-xl font-semibold tracking-tight break-words text-zinc-50">{source?.title ?? "Player"}</h1>
+            <h1 title={source?.title} className="line-clamp-2 font-semibold tracking-tight break-words text-zinc-50 max-md:text-base max-md:leading-snug md:text-xl">{source?.title ?? "Player"}</h1>
             <div className="label mt-1 truncate text-zinc-500">{props.subtitle}</div>
           </div>
           <div className="flex flex-wrap items-center gap-1">
@@ -240,12 +240,15 @@ export default function Player({ ref, ...props }: Props) {
                 <ExternalLink className="size-4" />
               </a>
             )}
+            {/* Phones have no room for theatre mode, and iPhones use the video's own fullscreen button. */}
+            <span className="contents max-md:hidden">
             <Toggle on={theater} onClick={props.onToggleTheater} title={theater ? "Exit theatre mode (T or Esc)" : "Hide the sidebars (T)"}>
               <RectangleHorizontal className="size-3.5" /> {theater ? "Exit theatre" : "Theatre"}
             </Toggle>
             <IconButton label="Fullscreen (F)" onClick={toggleFullscreen}>
               <Maximize className="size-4" />
             </IconButton>
+            </span>
             {props.onDelete &&
               (confirming === source?.key ? (
                 <button autoFocus onClick={props.onDelete} onBlur={() => setConfirming("")} className="label ml-1 border border-signal px-3 py-2 text-signal hover:bg-signal hover:text-zinc-950">
