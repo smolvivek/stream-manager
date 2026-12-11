@@ -7,7 +7,7 @@ import { formatDuration, itemsUrl } from "@/lib/items-url";
 import type { Item, ItemFilters, ItemPage } from "@/lib/types";
 import { youtubeThumb } from "@/lib/youtube";
 
-const ROW = 68;
+const ROW = 76;
 const PAGE = 100;
 const OVERSCAN = 6;
 
@@ -117,10 +117,9 @@ export default function ItemList({ filters, current, onSelect, empty }: {
               item.id === current?.id ? "border-signal bg-zinc-900 text-zinc-50" : "border-transparent text-zinc-300 hover:bg-zinc-900"
             }`}
           >
-            <span className="label w-8 shrink-0 text-right text-zinc-600">{String(i + 1).padStart(3, "0")}</span>
             <Thumb key={item.id} item={item} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm">{item.title}</span>
+              <span title={item.title} className="line-clamp-2 text-sm leading-snug break-words">{item.title}</span>
               <span className="label mt-0.5 flex items-center gap-2 text-zinc-500">
                 {item.isLive && <span className="bg-signal px-1 font-semibold text-zinc-950">Live</span>}
                 {item.tier && <span className="border border-zinc-700 px-1 text-zinc-400">{item.tier}</span>}
@@ -139,8 +138,7 @@ export default function ItemList({ filters, current, onSelect, empty }: {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <p className="label flex justify-between border-b border-zinc-100 px-3 py-2 text-zinc-400">
-        <span>Feed index</span>
+      <p className="label flex justify-end border-b border-zinc-100 px-3 py-2 text-zinc-400">
         <span>{total === null ? "Loading…" : `${total.toLocaleString("en-US")} ${total === 1 ? "item" : "items"}`}</span>
       </p>
       <div ref={scroller} onScroll={(e) => setView({ top: e.currentTarget.scrollTop, height: e.currentTarget.clientHeight })} className="min-h-0 flex-1 overflow-y-auto">

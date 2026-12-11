@@ -1,11 +1,11 @@
 "use client";
 
-import { Activity, AlertTriangle, ExternalLink, Maximize, Maximize2, RectangleHorizontal, RotateCw, Shield, ShieldOff, SkipBack, SkipForward, Star, Trash2, Tv, Waypoints, X } from "lucide-react";
+import { Activity, AlertTriangle, ExternalLink, Maximize, Maximize2, RectangleHorizontal, Repeat, RotateCw, Shield, ShieldOff, SkipBack, SkipForward, Star, Trash2, Tv, Waypoints, X } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { youtubeWatchUrl } from "@/lib/youtube";
 import Inspector from "./Inspector";
 import { EmbedEngine, VideoEngine, YouTubeEngine, type Controls, type Source } from "./engines";
-import { IconButton, ghostButton, primaryButton } from "./ui";
+import { IconButton, Toggle, ghostButton, primaryButton } from "./ui";
 
 export interface PlayerHandle {
   toggleMute: () => void;
@@ -57,6 +57,8 @@ interface Props {
   onDelete?: () => void;
   onPrevious?: () => void;
   onNext?: () => void;
+  autoNext: boolean;
+  onToggleAutoNext?: () => void;
   onEnded: () => void;
   onFailed: () => void;
   onPlaying: () => void;
@@ -182,22 +184,27 @@ export default function Player({ ref, ...props }: Props) {
           </IconButton>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-800 px-4 py-3">
+        <div className="flex flex-col gap-2 border-t border-zinc-800 px-4 py-3">
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-semibold tracking-tight text-zinc-50">{source?.title ?? "Player"}</h1>
+            <h1 title={source?.title} className="line-clamp-2 text-xl font-semibold tracking-tight break-words text-zinc-50">{source?.title ?? "Player"}</h1>
             <div className="label mt-1 truncate text-zinc-500">{props.subtitle}</div>
           </div>
           <div className="flex flex-wrap items-center gap-1">
             {props.extra}
             {props.onPrevious && (
-              <IconButton label="Previous channel (↑)" onClick={props.onPrevious}>
+              <IconButton label="Previous (↑)" onClick={props.onPrevious}>
                 <SkipBack className="size-4" />
               </IconButton>
             )}
             {props.onNext && (
-              <IconButton label="Next channel (↓)" onClick={props.onNext}>
+              <IconButton label="Next (↓)" onClick={props.onNext}>
                 <SkipForward className="size-4" />
               </IconButton>
+            )}
+            {props.onToggleAutoNext && (
+              <Toggle on={props.autoNext} onClick={props.onToggleAutoNext} title="Play the next item automatically when one ends">
+                <Repeat className="size-3.5" /> Auto next
+              </Toggle>
             )}
             {props.onFavorite && (
               <IconButton label={props.favorite ? "Remove favorite" : "Add to favorites"} pressed={props.favorite} onClick={props.onFavorite}>
@@ -232,9 +239,9 @@ export default function Player({ ref, ...props }: Props) {
                 <ExternalLink className="size-4" />
               </a>
             )}
-            <IconButton label={theater ? "Exit theater mode (T)" : "Theater mode (T)"} pressed={theater} onClick={props.onToggleTheater}>
-              <RectangleHorizontal className="size-4" />
-            </IconButton>
+            <Toggle on={theater} onClick={props.onToggleTheater} title={theater ? "Exit theatre mode (T or Esc)" : "Hide the sidebars (T)"}>
+              <RectangleHorizontal className="size-3.5" /> {theater ? "Exit theatre" : "Theatre"}
+            </Toggle>
             <IconButton label="Fullscreen (F)" onClick={toggleFullscreen}>
               <Maximize className="size-4" />
             </IconButton>

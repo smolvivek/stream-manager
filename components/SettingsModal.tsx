@@ -8,13 +8,13 @@ import { Field, Modal, ghostButton, inputClass, primaryButton } from "./ui";
 
 type Stats = { source: string; total: number }[];
 
-const SOURCE_NAMES: Record<string, string> = { hackertube: "HackerTube", tristantube: "TristanTube", iptv: "iptv-org channels", motorsport: "Official motorsport channels", picks: "Style, design, training & more" };
+const SOURCE_NAMES: Record<string, string> = { hackertube: "HackerTube", tristantube: "TristanTube", iptv: "iptv-org channels", motorsport: "Official motorsport channels", picks: "Followed YouTube channels" };
 const SOURCE_LINKS: Record<string, string> = {
   hackertube: "https://hackertube.org/data",
   tristantube: "https://karpathy.ai/tristan-tube/",
   iptv: "https://github.com/iptv-org/iptv",
   motorsport: "https://www.youtube.com/@MotoGP",
-  picks: "https://www.youtube.com/@toprank",
+  picks: "https://github.com/smolvivek/stream-manager/blob/main/lib/picks.ts",
 };
 
 export default function SettingsModal({ templates, onSave, onLibraryChange, onClose }: {

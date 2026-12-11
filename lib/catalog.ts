@@ -63,11 +63,11 @@ export const VIEWS: View[] = [
   {
     id: "sports",
     group: "Sport",
-    label: "Boxing & Sports",
+    label: "Boxing & Football",
     tags: [
       { id: "boxing", label: "Boxing" },
       { id: "football", label: "Football" },
-      { id: "combat", label: "Combat" },
+      { id: "combat", label: "MMA & Kickboxing" },
       { id: "outdoor", label: "Action & Outdoor" },
     ],
   },
@@ -81,6 +81,20 @@ export const VIEWS: View[] = [
       { id: "calisthenics", label: "Calisthenics" },
       { id: "mobility", label: "Mobility" },
     ],
+  },
+  {
+    id: "hackertube",
+    group: "Tech",
+    label: "HackerTube",
+    channelMode: true,
+    tags: [{ id: "hackertube", label: "HackerTube" }],
+  },
+  {
+    id: "tristantube",
+    group: "Tech",
+    label: "TristanTube",
+    channelMode: true,
+    tags: [{ id: "tristantube", label: "TristanTube" }],
   },
   {
     id: "cartoons",
@@ -117,10 +131,8 @@ export const VIEWS: View[] = [
     label: "15-Min Breaks",
     channelMode: true,
     tags: [
-      { id: "hackertube", label: "HackerTube" },
-      { id: "tristantube", label: "TristanTube" },
-      { id: "shorts", label: "Award-Winning Shorts" },
-      { id: "docs", label: "Tech & Design Docs" },
+      { id: "shorts", label: "Short Films" },
+      { id: "docs", label: "Documentaries" },
       { id: "sports", label: "Sports Highlights" },
     ],
   },
@@ -141,6 +153,7 @@ export const VIEWS: View[] = [
     ],
   },
 ];
+
 
 export const viewById = (id: CategoryId) => VIEWS.find((v) => v.id === id)!;
 

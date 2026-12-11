@@ -34,7 +34,7 @@ type VideoSource = keyof typeof URLS;
 
 const videoItem = (source: VideoSource, id: string, rank: number) => ({
   id: `${source}:${id}`,
-  category: "breaks" as const,
+  category: source,
   tag: source,
   source,
   type: "youtube" as const,

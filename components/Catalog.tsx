@@ -142,7 +142,7 @@ export default function Catalog({ query, tag, quick, favorites, onTag, onPlayIte
             {query ? `TMDB results for “${query}”` : "Popular on TMDB"}
           </h2>
           {quick ? (
-            <p className="text-sm text-zinc-500">Quick Break is on. TMDB doesn’t list runtimes in search, so the catalog is hidden.</p>
+            <p className="text-sm text-zinc-500">“Under 20 min” is on. TMDB doesn’t list runtimes in search, so its catalog is hidden.</p>
           ) : (
             <Results
               key={`${filter}|${query}`}

@@ -47,8 +47,8 @@ export default function ImportModal({ category: initialCategory, tag: initialTag
         TABS.find((t) => t.id === tab)!.endpoint,
         { method: "POST", body: JSON.stringify({ ...Object.fromEntries(form), useProxy: form.has("useProxy"), category, tag }) },
       );
-      let message = tab === "single" ? `Added “${response.title}”.` : `Added ${response.count} items.`;
-      if (response.skipped) message += ` Skipped ${response.skipped} invalid lines.`;
+      let message = tab === "single" ? `Added “${response.title}”.` : `Added ${response.count} ${response.count === 1 ? "item" : "items"}.`;
+      if (response.skipped) message += ` Skipped ${response.skipped} invalid ${response.skipped === 1 ? "line" : "lines"}.`;
       if (response.partial) message += " YouTube’s public feed only lists 15 videos; set YOUTUBE_API_KEY to import whole playlists.";
       onAdded({ id: response.first ?? response.id, category, tag, message });
     } catch (err) {
@@ -114,13 +114,13 @@ export default function ImportModal({ category: initialCategory, tag: initialTag
               <Field label="Type">
                 <select name="type" value={type} onChange={(e) => setType(e.target.value as StreamType | "")} className={inputClass}>
                   <option value="">Auto</option>
-                  <option value="hls">hls</option>
-                  <option value="mp4">mp4</option>
-                  <option value="youtube">youtube</option>
-                  <option value="iframe">iframe</option>
+                  <option value="hls">HLS</option>
+                  <option value="mp4">MP4</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="iframe">Embed (iframe)</option>
                 </select>
               </Field>
-              <Field label={type === "youtube" ? "YouTube URL or video id" : "URL"}>
+              <Field label={type === "youtube" ? "YouTube URL or video ID" : "URL"}>
                 <input
                   name="url"
                   required

@@ -48,7 +48,7 @@ const REPLACED_BY_CHANNELS = [
   "XsVJ8PCV-0M",
 ];
 
-const VERSION = "3";
+const VERSION = "4";
 
 /** One-time move of an existing library to the genre layout. Favorites and added streams are kept. */
 export function migrate(db: DB) {
@@ -63,6 +63,8 @@ export function migrate(db: DB) {
     for (const [from, to] of MOVES) move.run(...to, ...from);
     const drop = db.prepare("DELETE FROM items WHERE source = 'seed' AND favorite = 0 AND youtubeId = ?");
     for (const youtubeId of REPLACED_BY_CHANNELS) drop.run(youtubeId);
+    // HackerTube and TristanTube moved out of 15-Min Breaks into their own views.
+    db.prepare("UPDATE items SET category = tag WHERE category = 'breaks' AND tag IN ('hackertube', 'tristantube')").run();
     db.prepare("INSERT OR REPLACE INTO meta VALUES ('schema', ?)").run(VERSION);
   }).immediate();
 }

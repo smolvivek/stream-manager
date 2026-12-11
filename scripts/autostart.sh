@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Starts Stream Manager at login (macOS).   ./scripts/autostart.sh install | remove
+# Starts UHF TV at login (macOS).   ./scripts/autostart.sh install | remove
 set -e
 APP="${0:A:h:h}"
 LABEL="local.stream-manager"
@@ -10,7 +10,7 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 if [[ $1 == remove ]]; then
   rm -f "$PLIST"
-  echo "Removed. Stream Manager no longer starts at login."
+  echo "Removed. UHF TV no longer starts at login."
   exit
 fi
 [[ $1 == install ]] || { echo "usage: $0 install|remove"; exit 1; }

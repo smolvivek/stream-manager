@@ -7,9 +7,9 @@ const grotesk = Inter_Tight({ variable: "--font-grotesk", subsets: ["latin"] });
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", weight: ["400", "500", "600"], subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Stream Manager",
-  description: "Personal desktop media console",
-  appleWebApp: { capable: true, title: "Streams", statusBarStyle: "black" },
+  title: "UHF TV",
+  description: "Personal desktop television",
+  appleWebApp: { capable: true, title: "UHF TV", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = { themeColor: "#0a0a09" };

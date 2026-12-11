@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Repeat, Search, Shuffle, Star, Timer, X } from "lucide-react";
+import { ArrowLeft, Search, Shuffle, Star, Timer, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { viewById } from "@/lib/catalog";
@@ -18,7 +18,6 @@ import ItemList from "./ItemList";
 import Player, { type PlayerHandle } from "./Player";
 import SettingsModal from "./SettingsModal";
 import Sidebar from "./Sidebar";
-import Readout from "./Readout";
 import { IconButton, Toggle, ghostButton, primaryButton } from "./ui";
 
 type Playing = { playId: number; startFraction?: number } & (
@@ -288,7 +287,6 @@ export default function Dashboard() {
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {!theater && <Readout view={view} tag={tag} onAir={rolling} />}
         <header className={`flex flex-wrap items-center gap-2 border-b border-zinc-800 px-4 py-2 ${theater ? "hidden" : ""}`}>
           {!stage && !catalog && playing && (
             <button onClick={() => setStage(true)} className={`${ghostButton} flex items-center gap-2`}>
@@ -325,11 +323,6 @@ export default function Dashboard() {
             <Toggle on={quick} onClick={() => setQuick(!quick)} title="Only show things under 20 minutes">
               <Timer className="size-3.5" /> Under 20 min
             </Toggle>
-            {canChannel && (
-              <Toggle on={channelMode} onClick={() => setChannelMode(!channelMode)} title="Play the next item automatically when one ends">
-                <Repeat className="size-3.5" /> Auto next
-              </Toggle>
-            )}
             {!catalog && (
               <button onClick={tuneIn} title="Jump into something random, mid-broadcast (S)" className={`${primaryButton} flex items-center gap-2`}>
                 <Shuffle className="size-3.5" /> Tune In
@@ -427,6 +420,8 @@ export default function Dashboard() {
             }
             onPrevious={playing?.kind === "item" ? () => step(-1, playing.filters) : undefined}
             onNext={playing?.kind === "item" ? () => step(1, playing.filters) : undefined}
+            autoNext={channelMode}
+            onToggleAutoNext={canChannel ? () => setChannelMode(!channelMode) : undefined}
             onEnded={() => advance && playing?.kind === "item" && step(1, playing.filters)}
             onFailed={() => setFailures((n) => n + 1)}
             onPlaying={() => setFailures(0)}
@@ -441,7 +436,7 @@ export default function Dashboard() {
           />
 
           {listVisible && (
-            <aside aria-label="Channels" className="flex h-[40%] w-full shrink-0 flex-col border-t border-zinc-800 lg:h-auto lg:w-80 lg:border-t-0 lg:border-l">
+            <aside aria-label="Channels" className="flex h-[40%] w-full shrink-0 flex-col border-t border-zinc-800 lg:h-auto lg:w-96 lg:border-t-0 lg:border-l">
               <ItemList
                 key={`${filtersKey}-${version}`}
                 filters={filters}
@@ -450,7 +445,7 @@ export default function Dashboard() {
                 empty={
                   quick || favorites
                     ? "Nothing matches these filters."
-                    : view === "breaks" && (tag === "hackertube" || tag === "tristantube")
+                    : view === "hackertube" || view === "tristantube"
                       ? "This catalog couldn’t be downloaded. Check your connection, then use Settings → Refresh."
                       : "Nothing here yet. Use Add content."
                 }

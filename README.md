@@ -1,4 +1,4 @@
-# Stream Manager
+# UHF TV
 
 A local, dark-mode channel-surfing hub for quick breaks. For personal desktop use.
 
@@ -52,9 +52,10 @@ channel menu at the top narrows a view to one channel. The rest:
 - **Cartoons**: Looney Tunes, Tom and Jerry, Hanna-Barbera and more from Warner's official channels, free retro,
   90s and anime TV channels, plus public-domain classics.
 - **Music**: a link to [Lulu-fm](https://lulu-fm.vercel.app).
-- **Comedy & Classic TV**, **Sports**, **News**.
+- **Comedy & Classic TV**, **Boxing & Football**, **News**.
 - **Movies, Shows & Anime**: a free public-domain shelf, plus the TMDB catalog when a key is set.
-- **15-Min Breaks**: HackerTube, TristanTube, shorts, docs and sports.
+- **HackerTube** and **TristanTube**: the two tech video catalogs.
+- **15-Min Breaks**: short films, documentaries and sports highlights.
 - **Ambient / PiP**: cab-view trains, space, nature.
 
 ## Lulu

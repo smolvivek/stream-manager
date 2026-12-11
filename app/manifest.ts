@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Stream Manager",
-    short_name: "Streams",
-    description: "Personal desktop media console",
+    name: "UHF TV",
+    short_name: "UHF TV",
+    description: "Personal desktop television",
     start_url: "/",
     display: "standalone",
     background_color: "#0a0a09",

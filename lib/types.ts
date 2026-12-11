@@ -1,7 +1,7 @@
 export type StreamType = "hls" | "mp4" | "youtube" | "iframe";
 export const STREAM_TYPES: StreamType[] = ["hls", "mp4", "youtube", "iframe"];
 
-export type CategoryId = "style" | "gear" | "design" | "motorsport" | "cartoons" | "comedy" | "sports" | "training" | "news" | "movies" | "breaks" | "ambient";
+export type CategoryId = "style" | "gear" | "design" | "motorsport" | "cartoons" | "comedy" | "sports" | "training" | "hackertube" | "tristantube" | "news" | "movies" | "breaks" | "ambient";
 
 export interface Item {
   id: string;
