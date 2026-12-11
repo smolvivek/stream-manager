@@ -1,0 +1,12 @@
+# Build context: keep it to what `next build` needs.
+node_modules
+.next
+.git
+.github
+data
+android-tv
+*.log
+.env
+.env.local
+.env.*.local
+README.md

@@ -7,7 +7,7 @@ import type { CategoryId, StreamType } from "./types";
 
 export type DB = Database.Database;
 
-const dataDir = () => path.join(process.cwd(), "data");
+const dataDir = () => process.env.UHF_DATA_DIR || path.join(process.cwd(), "data");
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS items (
