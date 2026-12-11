@@ -1,4 +1,5 @@
 import { getDb, upsertItems, type NewItem } from "./db";
+import { limited } from "./limit";
 import { embeddable } from "./motorsport";
 import type { CategoryId } from "./types";
 import { youtubeWatchUrl } from "./youtube";
@@ -100,10 +101,12 @@ const decode = (value: string) =>
     .replace(/&amp;/g, "&");
 
 async function feed(playlistId: string) {
-  const response = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`, {
-    signal: AbortSignal.timeout(20_000),
-    cache: "no-store",
-  });
+  const response = await limited(() =>
+    fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`, {
+      signal: AbortSignal.timeout(20_000),
+      cache: "no-store",
+    }),
+  );
   if (!response.ok) throw new Error(`${response.status}`);
   return [...(await response.text()).matchAll(/<entry>([\s\S]*?)<\/entry>/g)].flatMap(([, entry]) => {
     const id = entry.match(/<yt:videoId>([\w-]{11})</)?.[1];

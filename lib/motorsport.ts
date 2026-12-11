@@ -1,4 +1,5 @@
 import { getDb, upsertItems, type NewItem } from "./db";
+import { limited } from "./limit";
 import { youtubeWatchUrl } from "./youtube";
 
 /**
@@ -53,10 +54,12 @@ const decode = (value: string) =>
 
 /** The channel's newest uploads, without Shorts. */
 async function latest(series: Channel): Promise<Video[]> {
-  const response = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${series.id}`, {
-    signal: AbortSignal.timeout(20_000),
-    cache: "no-store",
-  });
+  const response = await limited(() =>
+    fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${series.id}`, {
+      signal: AbortSignal.timeout(20_000),
+      cache: "no-store",
+    }),
+  );
   if (!response.ok) throw new Error(`${response.status}`);
   const videos: Video[] = [];
   for (const [, entry] of (await response.text()).matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
@@ -72,9 +75,11 @@ async function latest(series: Channel): Promise<Video[]> {
 export async function embeddable(id: string): Promise<boolean> {
   try {
     const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(youtubeWatchUrl(id))}`;
-    const response = await fetch(url, { signal: AbortSignal.timeout(10_000), cache: "no-store" });
-    await response.body?.cancel();
-    return ![401, 403, 404].includes(response.status);
+    return await limited(async () => {
+      const response = await fetch(url, { signal: AbortSignal.timeout(10_000), cache: "no-store" });
+      await response.body?.cancel();
+      return ![401, 403, 404].includes(response.status);
+    });
   } catch {
     return true;
   }
