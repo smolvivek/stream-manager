@@ -1,5 +1,6 @@
 import { getDb, upsertItems, type NewItem } from "./db";
-import { limited } from "./limit";
+import { describeError } from "./errors";
+import { limited, within } from "./limit";
 import { embeddable } from "./motorsport";
 import type { CategoryId } from "./types";
 import { youtubeWatchUrl } from "./youtube";
@@ -130,7 +131,7 @@ export async function ingestPicks(log: (message: string) => void): Promise<numbe
           .catch(() => pause(2000).then(() => feed(id)))
           .catch(() => pause(6000).then(() => feed(id)))
           .catch((error: Error) => {
-            log(`${name}: ${error.message}`);
+            log(`${name}: ${describeError(error)}`);
             return [];
           }),
       ),
@@ -145,7 +146,17 @@ export async function ingestPicks(log: (message: string) => void): Promise<numbe
   // A few channels at a time: asking for all of them at once makes the requests fail.
   const lists: Awaited<ReturnType<typeof videosFrom>>[] = [];
   for (let i = 0; i < CHANNELS.length; i += 3) {
-    lists.push(...(await Promise.all(CHANNELS.slice(i, i + 3).map(videosFrom))));
+    const batch = CHANNELS.slice(i, i + 3);
+    lists.push(
+      ...(await Promise.all(
+        batch.map(async (channel) => {
+          const started = Date.now();
+          const videos = await within(videosFrom(channel), 120_000, []);
+          log(`${channel[0]}: ${videos.length} in ${Math.round((Date.now() - started) / 1000)}s`);
+          return videos;
+        }),
+      )),
+    );
     await pause(300);
   }
 

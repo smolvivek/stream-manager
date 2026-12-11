@@ -1,5 +1,6 @@
 import { getDb, upsertItems, type NewItem } from "./db";
-import { limited } from "./limit";
+import { describeError } from "./errors";
+import { limited, within } from "./limit";
 import { youtubeWatchUrl } from "./youtube";
 
 /**
@@ -88,12 +89,17 @@ export async function embeddable(id: string): Promise<boolean> {
 export async function ingestMotorsport(log: (message: string) => void): Promise<number> {
   log("Fetching the official motorsport channels");
   const feeds = await Promise.all(
-    CHANNELS.map((channel) =>
-      latest(channel).catch((error: Error) => {
-        log(`${channel.name}: ${error.message}`);
+    CHANNELS.map(async (channel) => {
+      const started = Date.now();
+      try {
+        const videos = await within(latest(channel), 90_000, [] as Video[]);
+        log(`${channel.name}: ${videos.length} in ${Math.round((Date.now() - started) / 1000)}s`);
+        return videos;
+      } catch (error) {
+        log(`${channel.name}: ${describeError(error)}`);
         return [] as Video[];
-      }),
-    ),
+      }
+    }),
   );
   const playable = await Promise.all(
     feeds.map(async (videos) => {

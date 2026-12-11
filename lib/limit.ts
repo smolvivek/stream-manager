@@ -21,3 +21,21 @@ export async function limited<T>(task: () => Promise<T>): Promise<T> {
     waiting.shift()?.();
   }
 }
+
+/**
+ * Gives up on a task after {@code ms} and answers with the fallback. The task itself cannot be
+ * cancelled, but one channel that never answers must not hold up the whole import.
+ */
+export async function within<T>(task: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      task,
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}

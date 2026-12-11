@@ -11,7 +11,9 @@ export async function GET() {
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const source = CURATION_SOURCES.find((s) => s === body?.source);
-  const result = await ingestCurations(source ? [source] : CURATION_SOURCES);
+  const result = await ingestCurations(source ? [source] : CURATION_SOURCES, (m) =>
+    console.log(`[ingest] ${m}`),
+  );
   const allFailed = Object.values(result.sources).every((s) => "error" in s);
   return Response.json(result, { status: allFailed ? 502 : 200 });
 }
