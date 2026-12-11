@@ -39,6 +39,8 @@ export interface ItemFilters {
   /** Only on-demand items under 20 minutes (live broadcasts are left alone). */
   quick?: boolean;
   favorites?: boolean;
+  /** Only live broadcasts, from every section. */
+  live?: boolean;
 }
 
 export interface ItemPage {

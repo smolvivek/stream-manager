@@ -131,8 +131,11 @@ cd android-tv
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Then enter this server's address on the TV (`http://192.168.1.10:3456`) and add the TV's hostname to
-`UHF_ALLOWED_HOSTS`, as below. See [`android-tv/README.md`](android-tv/README.md) for the remote map.
+The TV app opens on **Live TV**, which gathers the live channels from every section.
+
+Then enter this server's address on the TV. The server only answers to addresses listed in
+`UHF_ALLOWED_HOSTS`, so that address has to be in it. See [`android-tv/README.md`](android-tv/README.md)
+for setup at home, from another house, and the remote map.
 
 ## Adding content
 

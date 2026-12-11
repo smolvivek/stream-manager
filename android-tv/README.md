@@ -96,7 +96,8 @@ The app needs two things from your server:
 - `GET /api/library` — the sections, their labels, groups and counts. New sections appear here.
 - `GET /api/items?category=…&limit=…&offset=…` — the channels in a section, paged.
 
-The server must accept the TV's hostname. Add it to `UHF_ALLOWED_HOSTS` in the server's
+The server only answers to addresses listed in `UHF_ALLOWED_HOSTS`: put the **server's** address
+there, exactly as you type it on the TV (without `http://` or the port). Set it in the server's
 `.env.local` and restart, otherwise every request is answered with 403.
 
 The server binds to `127.0.0.1` by default. For a TV you need it reachable on your network:
@@ -104,6 +105,18 @@ The server binds to `127.0.0.1` by default. For a TV you need it reachable on yo
 ```bash
 UHF_ALLOWED_HOSTS=192.168.1.106 npx next dev -H 0.0.0.0 -p 3456
 ```
+
+### A TV in another house
+
+[Tailscale](https://tailscale.com) connects the TV to the server without putting it on the internet.
+
+1. Install Tailscale on the server and on the TV (it is in the Play Store), signed in to the same account.
+2. In the server's `.env.local`, set `UHF_ALLOWED_HOSTS` to the server's Tailscale name, such as
+   `home-server.tail1234.ts.net`, and restart.
+3. On the server, run `npm run build && npm start`, then `tailscale serve --bg 3456`.
+4. On the TV, enter `https://home-server.tail1234.ts.net`.
+
+The server stays bound to `127.0.0.1`. Use `serve`, never `funnel`.
 
 Over USB/adb you can sidestep the whole question for testing:
 
