@@ -3,6 +3,7 @@ package com.github.smolvivek.uhf;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -16,9 +17,11 @@ import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -157,6 +160,15 @@ public class MainActivity extends Activity {
     private void buildChips() {
         rail.removeAllViews();
         chips.clear();
+
+        TextView search = Ui.chip(this, "SEARCH");
+        search.setId(View.generateViewId());
+        search.setNextFocusDownId(list.getId());
+        search.setOnClickListener(v -> openSearch());
+        LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        searchParams.rightMargin = Ui.dp(this, 22);
+        rail.addView(search, searchParams);
         for (int i = 0; i < session.sections.size(); i++) {
             Library.Section section = session.sections.get(i);
             TextView chip = Ui.chip(this, section.label + "  " + section.count);
@@ -195,6 +207,83 @@ public class MainActivity extends Activity {
         status.setText("TUNING…");
         status.setTextColor(Ui.MUTED);
         loadMore();
+    }
+
+    /** One box for everything: the library first, then YouTube for what it does not hold. */
+    private void openSearch() {
+        final EditText field = new EditText(this);
+        field.setHint("Films, channels, anything…");
+        field.setSingleLine(true);
+        field.setTextColor(Ui.WHITE);
+        field.setHintTextColor(Ui.MUTED);
+        field.setTextSize(18f);
+        field.setBackground(Ui.rounded(this, Ui.PANEL, 6));
+        field.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
+        int margin = Ui.dp(this, 24);
+        android.widget.FrameLayout wrap = new android.widget.FrameLayout(this);
+        wrap.setPadding(margin, Ui.dp(this, 8), margin, 0);
+        wrap.addView(field, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("SEARCH")
+                .setView(wrap)
+                .setPositiveButton("Search", (d, w) -> runSearch(field.getText().toString()))
+                .setNegativeButton("Cancel", null)
+                .create();
+        dialog.getWindow().setSoftInputMode(
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        field.setOnEditorActionListener((v, action, event) -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            return true;
+        });
+        dialog.show();
+        field.requestFocus();
+    }
+
+    /** Runs the query and puts the answers in the list, newest first, YouTube at the end. */
+    private void runSearch(String raw) {
+        final String query = raw == null ? "" : raw.trim();
+        if (query.length() < 2) {
+            showStatus("TYPE AT LEAST TWO LETTERS", Ui.MUTED);
+            return;
+        }
+        heading.setText("RESULTS");
+        tagScroll.setVisibility(View.GONE);
+        for (TextView chip : chips) chip.setSelected(false);
+        showStatus("SEARCHING…", Ui.MUTED);
+
+        String url;
+        try {
+            url = session.server + "/api/search?q=" + URLEncoder.encode(query, "UTF-8");
+        } catch (Exception e) {
+            showStatus("COULD NOT BUILD THAT QUERY", Ui.SIGNAL);
+            return;
+        }
+        Api.get(url, Library::page, (page, error) -> {
+            if (error != null) {
+                showStatus("NO SIGNAL · " + error.toUpperCase(), Ui.SIGNAL);
+                return;
+            }
+            session.loadResults(page);
+            adapter.notifyDataSetChanged();
+            list.setSelection(0);
+            if (page.items.isEmpty()) {
+                showStatus("NOTHING FOUND FOR \"" + query.toUpperCase() + "\"", Ui.MUTED);
+                return;
+            }
+            list.requestFocus();
+            status.setVisibility(View.VISIBLE);
+            status.setTextColor(Ui.MUTED);
+            status.setText(page.query.toUpperCase() + "  ·  " + page.library + " IN LIBRARY"
+                    + (page.external > 0 ? "  ·  " + page.external + " ON YOUTUBE" : ""));
+        });
+    }
+
+    private void showStatus(String text, int color) {
+        status.setVisibility(View.VISIBLE);
+        status.setTextColor(color);
+        status.setText(text);
     }
 
     /** The tags inside a section, as a second rail: Films > all, Bollywood, Tollywood, Hollywood. */
@@ -290,6 +379,9 @@ public class MainActivity extends Activity {
                 case KeyEvent.KEYCODE_CHANNEL_DOWN:
                 case KeyEvent.KEYCODE_PAGE_DOWN:
                     stepSection(1);
+                    return true;
+                case KeyEvent.KEYCODE_SEARCH:
+                    openSearch();
                     return true;
                 case KeyEvent.KEYCODE_MENU:
                 case KeyEvent.KEYCODE_SETTINGS:

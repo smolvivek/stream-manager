@@ -99,9 +99,16 @@ final class Library {
     static final class Page {
         final List<Item> items = new ArrayList<>();
         int total;
+        /** For a search: how many of the answers came from the library, and how many from YouTube. */
+        int library;
+        int external;
+        String query = "";
 
         Page(JSONObject o) {
             total = o.optInt("total");
+            library = o.optInt("library");
+            external = o.optInt("external");
+            query = o.optString("query");
             JSONArray list = o.optJSONArray("items");
             if (list != null) {
                 for (int i = 0; i < list.length(); i++) {
@@ -195,6 +202,18 @@ final class Library {
             total = 0;
             index = 0;
             loading = false;
+            epoch++;
+            wanted = -1;
+        }
+
+        /** A search replaces the list outright: its results are complete, so nothing is paged in. */
+        void loadResults(Page page) {
+            items.clear();
+            items.addAll(page.items);
+            total = items.size();
+            index = 0;
+            loading = false;
+            tag = null;
             epoch++;
             wanted = -1;
         }
