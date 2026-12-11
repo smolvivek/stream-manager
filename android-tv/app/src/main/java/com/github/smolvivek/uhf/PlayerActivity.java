@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.TextureView;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.WebSettings;
@@ -27,7 +28,6 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.hls.HlsMediaSource;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.source.ProgressiveMediaSource;
-import androidx.media3.ui.PlayerView;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -48,7 +48,7 @@ public class PlayerActivity extends Activity {
     private TextView message;
 
     private ExoPlayer player;
-    private PlayerView playerView;
+    private TextureView videoView;
     private WebView web;
     private String playing;
 
@@ -137,12 +137,13 @@ public class PlayerActivity extends Activity {
                 : new ProgressiveMediaSource.Factory(http).createMediaSource(MediaItem.fromUri(url));
 
         player = new ExoPlayer.Builder(this).build();
-        playerView = new PlayerView(this);
-        playerView.setUseController(false);
-        playerView.setBackgroundColor(Color.BLACK);
-        playerView.setPlayer(player);
-        stage.addView(playerView, new FrameLayout.LayoutParams(
+        // A TextureView, not the player's SurfaceView: on this TV the SurfaceView's layer is
+        // never composited (logcat: "computeScreenBounds - NO PARENT") and the picture stays
+        // black. A TextureView draws inside the view hierarchy, which works everywhere.
+        videoView = new TextureView(this);
+        stage.addView(videoView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        player.setVideoTextureView(videoView);
 
         player.addListener(new Player.Listener() {
             @Override
@@ -218,9 +219,9 @@ public class PlayerActivity extends Activity {
             player.release();
             player = null;
         }
-        if (playerView != null) {
-            stage.removeView(playerView);
-            playerView = null;
+        if (videoView != null) {
+            stage.removeView(videoView);
+            videoView = null;
         }
         if (web != null) {
             stage.removeView(web);
