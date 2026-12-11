@@ -137,6 +137,24 @@ Then enter this server's address on the TV. The server only answers to addresses
 `UHF_ALLOWED_HOSTS`, so that address has to be in it. See [`android-tv/README.md`](android-tv/README.md)
 for setup at home, from another house, and the remote map.
 
+## Run it on a home server
+
+The library wants to be somewhere that is always on, so there is a Dockerfile and a Proxmox
+installer. Both keep `data/library.db` in a volume, both listen on `0.0.0.0`, and both accept any
+`Host` header because a container cannot know the address a TV will use.
+
+```bash
+docker run -d --name uhf-tv -p 3456:3456 -v uhf-data:/data uhf-tv
+```
+
+On a Proxmox host, one script makes a Debian container and installs it inside:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/smolvivek/uhf-tv/main/packaging/proxmox/uhf-tv-proxmox.sh)"
+```
+
+Details, ports and variables: [`packaging/README.md`](packaging/README.md).
+
 ## Adding content
 
 Paste a YouTube, Vimeo, Dailymotion, Twitch, Reddit or Streamable link with type **Auto** and it plays in that
@@ -172,7 +190,8 @@ Streams you added to the older `data/streams.json` are imported on first run; th
 
 The server listens on `127.0.0.1` and the API rejects cross-site requests, and any hostname that isn't local or
 listed in `UHF_ALLOWED_HOSTS`.
-The proxy will fetch any http(s) URL, so do not expose this app to a network.
+The proxy will fetch any http(s) URL except loopback and link-local addresses, so do not expose this app to the
+public internet; a home network or Tailscale is the intent.
 
 Only add streams you have the right to watch.
 

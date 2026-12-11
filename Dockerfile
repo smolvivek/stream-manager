@@ -35,18 +35,26 @@ ENV NODE_ENV=production \
     UHF_ALLOWED_HOSTS="*" \
     NEXT_TELEMETRY_DISABLED=1
 
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends gosu \
+  && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY package.json next.config.ts ./
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
-RUN mkdir -p /data && chown -R node:node /data
-USER node
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+  && mkdir -p /data \
+  && chown -R node:node /data
+
 VOLUME ["/data"]
 EXPOSE 3456
 
 # Listen on every interface and accept any Host header: a container cannot know the address the
 # TV will reach it at. Loopback and link-local URLs are refused by the proxy itself.
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3456"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
