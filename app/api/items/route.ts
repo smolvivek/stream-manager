@@ -9,22 +9,24 @@ export async function GET(request: Request) {
   autoIngest();
   const params = new URL(request.url).searchParams;
   const filters = parseFilters(params);
+  // The TV app asks for the newest upload first; the web library keeps its curated order.
+  const newest = params.get("order") === "newest";
   if (params.get("channels") === "1") return Response.json(listChannels(filters));
   if (params.get("random") === "1") {
-    const { total } = listItems(filters, 0, 0);
+    const { total } = listItems(filters, 0, 0, newest);
     if (!total) return Response.json({ item: null, index: 0, total });
     let index = Math.floor(Math.random() * total);
-    let item = listItems(filters, index, 1).items[0];
+    let item = listItems(filters, index, 1, newest).items[0];
     // Don't "change channel" to the one already on.
     if (total > 1 && item.id === params.get("exclude")) {
       index = (index + 1) % total;
-      item = listItems(filters, index, 1).items[0];
+      item = listItems(filters, index, 1, newest).items[0];
     }
     return Response.json({ item, index, total });
   }
   const offset = Math.max(0, Math.floor(Number(params.get("offset")) || 0));
   const limit = Math.min(200, Math.max(0, Math.floor(Number(params.get("limit") ?? 100) || 0)));
-  return Response.json(listItems(filters, offset, limit));
+  return Response.json(listItems(filters, offset, limit, newest));
 }
 
 export async function POST(request: Request) {

@@ -1,4 +1,6 @@
 import { getDb, upsertItems, type NewItem } from "./db";
+import { describeError } from "./errors";
+import { pool } from "./limit";
 import { parseM3U, type M3UEntry } from "./m3u";
 import type { CategoryId } from "./types";
 
@@ -81,6 +83,17 @@ const CHANNELS: Channel[] = [
   ["DroneTV.us@SD", "ambient", "nature"],
   ["ScreenDreams.us@SD", "ambient", "nature"],
 ];
+
+/** On top of the hand-picked list: iptv-org's own category lists, capped per section. */
+const CATEGORY_FEEDS: [category: CategoryId, tag: string, url: string, limit: number][] = [
+  // Sports first: it is the thinnest section and the one people open most.
+  ["sports", "tv", "https://iptv-org.github.io/iptv/categories/sports.m3u", 140],
+  ["movies", "movie", "https://iptv-org.github.io/iptv/categories/movies.m3u", 140],
+  ["cartoons", "kids", "https://iptv-org.github.io/iptv/categories/kids.m3u", 80],
+];
+
+// Probing is cheap per channel but there are hundreds of them.
+const probeLimit = pool(8);
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
@@ -165,7 +178,7 @@ export async function ingestIptv(log: (message: string) => void): Promise<number
       if (blocked.has(tvgId.split("@")[0])) return null;
       for (const entry of found.get(tvgId) ?? []) {
         // One retry: free channels often time out once and then answer.
-        const ok = (await probe(entry)) ?? (await probe(entry));
+        const ok = (await probeLimit(() => probe(entry))) ?? (await probeLimit(() => probe(entry)));
         if (!ok) continue;
         return {
           id: `iptv:${tvgId}`,
@@ -189,7 +202,62 @@ export async function ingestIptv(log: (message: string) => void): Promise<number
     }),
   );
 
-  const alive = results.filter((item) => item !== null);
+  const curated = results.filter((item) => item !== null);
+
+  // Then the category lists, probed the same way: one try each, since they are a bonus.
+  log(`Testing the category lists`);
+  const curatedIds = new Set(CHANNELS.map(([id]) => id));
+  const extras = (
+    await Promise.all(
+      CATEGORY_FEEDS.map(async ([category, tag, url, limit], group) => {
+        let entries: M3UEntry[];
+        try {
+          entries = parseM3U(await text(url));
+        } catch (error) {
+          log(`${category} list: ${describeError(error)}`);
+          return [];
+        }
+        const seen = new Set<string>();
+        const candidates = entries
+          .filter((entry) => {
+            if (!entry.tvgId || /geo-blocked/i.test(entry.title)) return false;
+            if (curatedIds.has(entry.tvgId) || seen.has(entry.tvgId)) return false;
+            if (blocked.has(entry.tvgId.split("@")[0])) return false;
+            seen.add(entry.tvgId);
+            return true;
+          })
+          .slice(0, limit);
+
+        const tested = await Promise.all(
+          candidates.map(async (entry, i): Promise<NewItem | null> => {
+            const ok = await probeLimit(() => probe(entry));
+            if (!ok) return null;
+            return {
+              id: `iptv:${entry.tvgId}`,
+              category,
+              tag,
+              source: "iptv",
+              title: entry.title.replace(/\s*(\(\d+[pi]\)|\[[^\]]*\])/g, "").trim(),
+              channel: "Live TV · iptv-org",
+              type: "hls",
+              url: entry.url,
+              logo: entry.logo,
+              isLive: true,
+              useProxy: ok.useProxy,
+              referer: entry.referer,
+              userAgent: entry.userAgent,
+              sortOrder: -190_000 + group * 1_000 + i,
+            };
+          }),
+        );
+        const ok = tested.filter((item): item is NewItem => item !== null);
+        log(`${category}: ${ok.length} of ${candidates.length} answered`);
+        return ok;
+      }),
+    )
+  ).flat();
+
+  const alive = [...curated, ...extras];
   // If nothing answers, the problem is this connection: keep what was there.
   if (!alive.length) throw new Error("No channel answered. Check your connection.");
 

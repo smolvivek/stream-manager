@@ -49,7 +49,7 @@ const REPLACED_BY_CHANNELS = [
   "XsVJ8PCV-0M",
 ];
 
-const VERSION = "5";
+const VERSION = "6";
 
 /**
  * The two tech catalogs used to be a section each; now their videos are filed by topic.
@@ -73,11 +73,22 @@ function sortByTopic(db: DB) {
   }
 }
 
+/**
+ * Columns added after the first release. `CREATE TABLE IF NOT EXISTS` leaves an existing file
+ * alone, so an older library has to be altered in place.
+ */
+function addMissingColumns(db: DB) {
+  const columns = (db.prepare("PRAGMA table_info(items)").all() as { name: string }[]).map((c) => c.name);
+  if (!columns.includes("publishedAt")) db.exec("ALTER TABLE items ADD COLUMN publishedAt TEXT");
+  db.exec("CREATE INDEX IF NOT EXISTS items_published ON items(category, publishedAt DESC)");
+}
+
 /** One-time move of an existing library to the genre layout. Favorites and added streams are kept. */
 export function migrate(db: DB) {
   db.transaction(() => {
     const current = db.prepare("SELECT value FROM meta WHERE key = 'schema'").pluck().get();
     if (current === VERSION) return;
+    addMissingColumns(db);
     // The two lo-fi / jazz radio videos were removed on request.
     db.prepare("DELETE FROM items WHERE source = 'seed' AND youtubeId IN ('rFZHOHl-L8A', 'A8jDx9TLMQc')").run();
     const seed = db.prepare("UPDATE items SET category = ?, tag = ? WHERE source = 'seed' AND youtubeId = ?");

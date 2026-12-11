@@ -55,6 +55,7 @@ final class Library {
         final String referer;
         final String userAgent;
         final int durationSeconds;
+        final String publishedAt;
 
         Item(JSONObject o) {
             id = o.optString("id");
@@ -70,6 +71,7 @@ final class Library {
             referer = o.isNull("referer") ? null : o.optString("referer");
             userAgent = o.isNull("userAgent") ? null : o.optString("userAgent");
             durationSeconds = o.optInt("durationSeconds");
+            publishedAt = o.isNull("publishedAt") ? "" : o.optString("publishedAt");
         }
 
         boolean isEmbed() {
@@ -122,7 +124,8 @@ final class Library {
     }
 
     private static String itemsUrl(String server, String category, int offset, int limit) {
-        return server + "/api/items?category=" + category + "&limit=" + limit + "&offset=" + offset;
+        // Newest upload first: the TV is for watching what just came out.
+        return server + "/api/items?category=" + category + "&limit=" + limit + "&offset=" + offset + "&order=newest";
     }
 
     /** The section being watched and the items loaded for it, shared by the browser and the player. */

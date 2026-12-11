@@ -179,6 +179,7 @@ export async function ingestPicks(log: (message: string) => void): Promise<numbe
         type: "youtube",
         url: youtubeWatchUrl(video.id),
         youtubeId: video.id,
+        publishedAt: video.published || undefined,
         // Ahead of the live channels and built-in clips.
         sortOrder: -1_000_000 + items.length,
       });

@@ -284,16 +284,17 @@ public class MainActivity extends Activity {
             setOrientation(HORIZONTAL);
             setGravity(Gravity.CENTER_VERTICAL);
             setBackground(Ui.rowBackground(context));
-            setPadding(Ui.dp(context, 10), Ui.dp(context, 7), Ui.dp(context, 12), Ui.dp(context, 7));
+            setPadding(Ui.dp(context, 12), Ui.dp(context, 9), Ui.dp(context, 14), Ui.dp(context, 9));
 
             thumb = new ImageView(context);
             thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            thumb.setBackgroundColor(Ui.PANEL);
-            addView(thumb, new LinearLayout.LayoutParams(Ui.dp(context, 128), Ui.dp(context, 72)));
+            thumb.setBackground(Ui.rounded(context, Ui.PANEL, 8));
+            thumb.setClipToOutline(true);
+            addView(thumb, new LinearLayout.LayoutParams(Ui.dp(context, 152), Ui.dp(context, 86)));
 
             LinearLayout words = new LinearLayout(context);
             words.setOrientation(VERTICAL);
-            title = Ui.text(context, "", 16f, Ui.WHITE, false);
+            title = Ui.text(context, "", 17f, Ui.WHITE, false);
             title.setSingleLine(true);
             title.setEllipsize(TextUtils.TruncateAt.END);
             meta = Ui.text(context, "", 10f, Ui.MUTED, true);
@@ -302,14 +303,14 @@ public class MainActivity extends Activity {
             words.addView(meta);
             LinearLayout.LayoutParams wordsParams = new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            wordsParams.leftMargin = Ui.dp(context, 12);
-            wordsParams.rightMargin = Ui.dp(context, 12);
+            wordsParams.leftMargin = Ui.dp(context, 16);
+            wordsParams.rightMargin = Ui.dp(context, 16);
             addView(words, wordsParams);
 
             badge = Ui.text(context, "", 10f, Ui.MUTED, true);
             badge.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
             addView(badge, new LinearLayout.LayoutParams(
-                    Ui.dp(context, 56), ViewGroup.LayoutParams.WRAP_CONTENT));
+                    Ui.dp(context, 64), ViewGroup.LayoutParams.WRAP_CONTENT));
         }
 
         void bind(Library.Item item, int position) {
@@ -328,7 +329,28 @@ public class MainActivity extends Activity {
 
         private String line(Library.Item item) {
             String channel = item.channel == null || item.channel.isEmpty() ? item.type : item.channel;
-            return channel.toUpperCase();
+            String age = ago(item.publishedAt);
+            return age.isEmpty() ? channel.toUpperCase() : channel.toUpperCase() + "  ·  " + age;
+        }
+
+        /** "3D AGO", from the release date the server sends. */
+        private String ago(String iso) {
+            if (iso == null || iso.length() < 10) return "";
+            try {
+                long then = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                        .parse(iso.substring(0, 10)).getTime();
+                long minutes = Math.max(0, (System.currentTimeMillis() - then) / 60_000);
+                if (minutes < 60) return minutes + "M AGO";
+                long hours = minutes / 60;
+                if (hours < 24) return hours + "H AGO";
+                long days = hours / 24;
+                if (days < 7) return days + "D AGO";
+                if (days < 30) return (days / 7) + "W AGO";
+                if (days < 365) return (days / 30) + "MO AGO";
+                return (days / 365) + "Y AGO";
+            } catch (Exception e) {
+                return "";
+            }
         }
 
         private String badge(Library.Item item) {

@@ -41,6 +41,7 @@ type Channel = (typeof CHANNELS)[number];
 interface Video {
   id: string;
   title: string;
+  published: string;
   series: Channel;
 }
 
@@ -66,8 +67,9 @@ async function latest(series: Channel): Promise<Video[]> {
   for (const [, entry] of (await response.text()).matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
     const id = entry.match(/<yt:videoId>([\w-]{11})</)?.[1];
     const title = decode(entry.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "").trim();
+    const published = entry.match(/<published>([^<]+)</)?.[1] ?? "";
     if (!id || !title || entry.includes("youtube.com/shorts/") || /#shorts/i.test(title)) continue;
-    videos.push({ id, title, series });
+    videos.push({ id, title, published, series });
   }
   return videos;
 }
@@ -128,6 +130,7 @@ export async function ingestMotorsport(log: (message: string) => void): Promise<
       type: "youtube",
       url: youtubeWatchUrl(v.id),
       youtubeId: v.id,
+      publishedAt: v.published || undefined,
       // After the live channels, before the built-in clips.
       sortOrder: -150_000 + items.length,
     });
