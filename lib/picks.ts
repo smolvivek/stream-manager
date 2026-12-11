@@ -60,6 +60,8 @@ const CHANNELS: [name: string, id: string, category: CategoryId, tag: string, on
   ["GMB Fitness", "UC_ruB7qtdk4KufASPRuWhZA", "training", "mobility"],
   ["Strength Side", "UC9BNGVGr_lvbn3d23ckuVOA", "training", "mobility"],
   ["Squat University", "UCyPYQTT20IgzVw92LDvtClw", "training", "mobility"],
+  // Not run by the national team, but it films their training and technique.
+  ["Shenzhen Weightlifting", "UC4aY1r49HpW3EzL8xKv-IhA", "training", "weightlifting"],
   ["WB Kids", "UC9trsD1jCTXXtN3xIOIU8gg", "cartoons", "classic"],
   ["Generation WB", "UCzWxR7srCLRQLTr1CaLStig", "cartoons", "classic"],
   ["Teenage Mutant Ninja Turtles", "UCTsgmnXbWotzbR36vU0YPrA", "cartoons", "action"],

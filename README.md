@@ -39,7 +39,7 @@ Then open http://127.0.0.1:3456. `npm run build && npm start` for a production b
 | | Design & Architecture | Buildings, homes, branding, Japanese design channels |
 | **Sport** | Motorsport | Live TV, F1, MotoGP, motocross, rally, endurance, NASCAR and drift |
 | | Boxing & Football | Plus MMA, kickboxing and outdoor sport |
-| | Training | Bodybuilding, calisthenics, mobility |
+| | Training | Bodybuilding, calisthenics, mobility, Olympic weightlifting |
 | **Tech** | HackerTube, TristanTube | Two large catalogs of tech videos |
 | **Off Duty** | Cartoons | Looney Tunes, Tom and Jerry, Hanna-Barbera, retro and anime channels |
 | | Comedy & Classic TV | |
@@ -60,6 +60,8 @@ it yours. New uploads are picked up every few hours.
 | `S` | Tune In: a random item, joined mid-broadcast |
 | `↑` `↓` | Previous / next (previous / next episode for a TMDB show) |
 | `/` | Search |
+| `←` `→` | Back / forward 5 seconds |
+| `J` `L` | Back / forward 10 seconds |
 | `T` | Theatre mode (`Esc` leaves) |
 | `F` | Fullscreen |
 | `M` | Mute |

@@ -177,6 +177,10 @@ export default function Dashboard() {
       const actions: Record<string, () => void> = {
         ArrowUp: () => step(-1),
         ArrowDown: () => step(1),
+        ArrowLeft: () => player.current?.seek(-5),
+        ArrowRight: () => player.current?.seek(5),
+        j: () => player.current?.seek(-10),
+        l: () => player.current?.seek(10),
         s: tuneIn,
         t: () => {
           if (!playing) return;
@@ -194,7 +198,8 @@ export default function Dashboard() {
       };
       if (!actions[key]) return;
       e.preventDefault();
-      if (!e.repeat) actions[key]();
+      // Holding a seek key keeps seeking; the rest act once per press.
+      if (!e.repeat || ["ArrowLeft", "ArrowRight", "j", "l"].includes(key)) actions[key]();
     };
     // Capture, so a focused <video> doesn't also treat the arrows as volume.
     window.addEventListener("keydown", onKey, true);

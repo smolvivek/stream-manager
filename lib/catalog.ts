@@ -80,6 +80,7 @@ export const VIEWS: View[] = [
       { id: "bodybuilding", label: "Bodybuilding" },
       { id: "calisthenics", label: "Calisthenics" },
       { id: "mobility", label: "Mobility" },
+      { id: "weightlifting", label: "Weightlifting" },
     ],
   },
   {

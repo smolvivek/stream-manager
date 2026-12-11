@@ -22,6 +22,8 @@ export interface Source {
 
 export interface Controls {
   toggleMute: () => void;
+  /** Jumps forward, or back when negative. */
+  seek: (seconds: number) => void;
 }
 
 export interface EngineProps {
@@ -92,7 +94,10 @@ export function VideoEngine(props: EngineProps) {
     video.addEventListener("playing", onPlaying);
     video.addEventListener("pause", onStopped);
     video.addEventListener("ended", onStopped);
-    onControls({ toggleMute: () => (video.muted = !video.muted) });
+    onControls({
+      toggleMute: () => (video.muted = !video.muted),
+      seek: (seconds) => (video.currentTime = Math.max(0, video.currentTime + seconds)),
+    });
 
     if (type === "hls" && Hls.isSupported()) {
       hls = new Hls();
@@ -142,6 +147,7 @@ export function VideoEngine(props: EngineProps) {
 interface YTPlayer {
   destroy(): void;
   getDuration(): number;
+  getCurrentTime(): number;
   getPlayerState(): number;
   playVideo(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
@@ -201,6 +207,8 @@ export function YouTubeEngine(props: EngineProps) {
     let player: YTPlayer | undefined;
     let disposed = false;
     let measured = false;
+    // The player reports the old time for a moment after a jump, so quick presses build on the last target.
+    let jump = { to: 0, at: 0 };
     let autoplayCheck: ReturnType<typeof setTimeout> | undefined;
     const join = !source.isLive && startFraction ? startFraction : 0;
     const start = join && source.durationSeconds ? Math.floor(source.durationSeconds * join) : 0;
@@ -216,7 +224,14 @@ export function YouTubeEngine(props: EngineProps) {
           playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, ...(start && { start }) },
           events: {
             onReady: () => {
-              onControls({ toggleMute: () => (player!.isMuted() ? player!.unMute() : player!.mute()) });
+              onControls({
+                toggleMute: () => (player!.isMuted() ? player!.unMute() : player!.mute()),
+                seek: (seconds) => {
+                  const from = Date.now() - jump.at < 1000 ? jump.to : player!.getCurrentTime();
+                  jump = { to: Math.max(0, from + seconds), at: Date.now() };
+                  player!.seekTo(jump.to, true);
+                },
+              });
               player!.playVideo();
               // Browsers may refuse autoplay with sound (e.g. on first load); fall back to muted.
               autoplayCheck = setTimeout(() => {
