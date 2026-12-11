@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/* Swiss telemetry: black field, hairline rules, square corners, one signal red.
+   Grotesk for language, mono capitals for labels and readouts. */
+@theme inline {
+  --font-sans: var(--font-grotesk), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+
+  /* A neutral grey ramp replaces zinc's blue cast. */
+  --color-zinc-50: #f4f4f0;
+  --color-zinc-100: #ececE8;
+  --color-zinc-200: #dcdcd7;
+  --color-zinc-300: #bdbdb8;
+  --color-zinc-400: #999994;
+  --color-zinc-500: #84847f;
+  --color-zinc-600: #6e6e69;
+  --color-zinc-700: #46463f;
+  --color-zinc-800: #2a2a27;
+  --color-zinc-900: #161614;
+  --color-zinc-950: #0a0a09;
+
+  --color-signal: #ff3b1f;
+  --color-caution: #ffc400;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-zinc-950 font-sans text-zinc-200;
+  font-feature-settings: "ss01", "tnum";
+}
+
+/* Small mono capitals: every label, readout and control. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: -2px;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: #0a0a09;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-signal);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-zinc-700) transparent;
+}

@@ -1,0 +1,41 @@
+import type { DB } from "./db";
+
+/** Old (category, tag) → new, from when the sidebar was "Live Now" and "Retro TV". */
+const MOVES: [from: [string, string], to: [string, string]][] = [
+  [["live", "motorsport"], ["motorsport", "tv"]],
+  [["live", "premier-league"], ["sports", "football"]],
+  [["live", "laliga"], ["sports", "football"]],
+  [["live", "bundesliga"], ["sports", "football"]],
+  [["live", "football"], ["sports", "football"]],
+  [["live", "combat-news"], ["news", "world"]],
+  [["retro", "90s-action"], ["cartoons", "action"]],
+  [["retro", "hanna-barbera"], ["cartoons", "classic"]],
+  [["retro", "toonami"], ["cartoons", "classic"]],
+  [["retro", "comedy"], ["comedy", "comedy"]],
+  [["ambient", "lofi"], ["ambient", "nature"]],
+];
+
+/** Built-in clips whose place the general rules above would get wrong. */
+const SEED_MOVES: [youtubeId: string, category: string, tag: string][] = [
+  ["i5EnUkFLaWs", "motorsport", "single-seater"],
+  ["_rbk-REmCbg", "motorsport", "bikes"],
+  ["ZPOh8z-Nflc", "motorsport", "endurance"],
+  ["cDP604urgHg", "sports", "combat"],
+];
+
+const VERSION = "2";
+
+/** One-time move of an existing library to the genre layout. Favorites and added streams are kept. */
+export function migrate(db: DB) {
+  db.transaction(() => {
+    const current = db.prepare("SELECT value FROM meta WHERE key = 'schema'").pluck().get();
+    if (current === VERSION) return;
+    // The two lo-fi / jazz radio videos were removed on request.
+    db.prepare("DELETE FROM items WHERE source = 'seed' AND youtubeId IN ('rFZHOHl-L8A', 'A8jDx9TLMQc')").run();
+    const seed = db.prepare("UPDATE items SET category = ?, tag = ? WHERE source = 'seed' AND youtubeId = ?");
+    for (const [youtubeId, category, tag] of SEED_MOVES) seed.run(category, tag, youtubeId);
+    const move = db.prepare("UPDATE items SET category = ?, tag = ? WHERE category = ? AND tag = ?");
+    for (const [from, to] of MOVES) move.run(...to, ...from);
+    db.prepare("INSERT OR REPLACE INTO meta VALUES ('schema', ?)").run(VERSION);
+  }).immediate();
+}

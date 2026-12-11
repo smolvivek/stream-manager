@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream Manager · Offline</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 24px; background: #0a0a09; color: #f4f4f0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 26rem; border-top: 4px solid #ff3b1f; padding-top: 16px; }
+  h1 { margin: 0 0 12px; font-size: 32px; letter-spacing: -0.03em; text-transform: uppercase; }
+  p, code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.8; color: #999994; }
+  code { display: block; margin: 12px 0; padding: 10px 12px; border: 1px solid #46463f; color: #f4f4f0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>No signal</h1>
+  <p>The Stream Manager server isn't running. In Terminal:</p>
+  <code>cd ~/Desktop/lulu-DP/stream-manager &amp;&amp; npm run dev</code>
+  <p role="status">Reconnecting automatically…</p>
+</main>
+<script>
+  setInterval(() => fetch("/api/now", { cache: "no-store" }).then((r) => r.ok && location.reload(), () => {}), 3000);
+</script>
+</body>
+</html>
