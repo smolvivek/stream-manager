@@ -1,18 +1,78 @@
-# UHF TV
+<p align="center">
+  <img src=".github/banner.png" alt="UHF TV: style, watches, design, sport, off duty" width="100%">
+</p>
 
-A local, dark-mode channel-surfing hub for quick breaks. For personal desktop use.
+<h3 align="center">A television for men's style and design. It runs on your own computer.</h3>
 
-## Run
+<p align="center">
+  <img alt="Next.js" src="https://img.shields.io/badge/NEXT.JS-0a0a09?style=flat-square&logo=nextdotjs&logoColor=f4f4f0">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TYPESCRIPT-0a0a09?style=flat-square&logo=typescript&logoColor=f4f4f0">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLITE-0a0a09?style=flat-square&logo=sqlite&logoColor=f4f4f0">
+  <img alt="Runs locally" src="https://img.shields.io/badge/RUNS-LOCALLY-ff3b1f?style=flat-square&labelColor=0a0a09">
+</p>
+
+Open it and something is already playing: tailoring, a watch review, a house in Kyoto. When you want a change,
+there's motorsport, boxing, cartoons and 47,000 tech videos down the sidebar. Press `S` and it drops you into
+something at random, mid-broadcast, like flipping channels.
+
+- **No account, no feed.** A hand-picked set of channels, kept in a database on your machine.
+- **Plays most things.** YouTube, live HLS channels, M3U playlists, MP4 and embeds.
+- **Made for the keyboard.** Surf, search and go fullscreen without the mouse.
+
+## Quick start
 
 ```bash
+git clone https://github.com/smolvivek/stream-manager.git
+cd stream-manager
 npm install
-npm run dev        # http://127.0.0.1:3456
+npm run dev
 ```
 
-`npm run build && npm start` for a production build.
+Then open http://127.0.0.1:3456. `npm run build && npm start` for a production build.
 
-Optional keys go in `.env.local` (see `.env.example`). After changing `TMDB_API_KEY` or `YOUTUBE_API_KEY`, restart.
-The `NEXT_PUBLIC_*` templates are baked in at build time, so with `npm start` run `npm run build` again.
+## What's on
+
+| | Section | What you'll find |
+| --- | --- | --- |
+| **Style** | Style | How to dress, tailoring, brands and culture, Japanese fashion channels |
+| | Watches & Shoes | Watches, boots and shoes |
+| | Design & Architecture | Buildings, homes, branding, Japanese design channels |
+| **Sport** | Motorsport | Live TV, F1, MotoGP, motocross, rally, endurance, NASCAR and drift |
+| | Boxing & Football | Plus MMA, kickboxing and outdoor sport |
+| | Training | Bodybuilding, calisthenics, mobility |
+| **Tech** | HackerTube, TristanTube | Two large catalogs of tech videos |
+| **Off Duty** | Cartoons | Looney Tunes, Tom and Jerry, Hanna-Barbera, retro and anime channels |
+| | Comedy & Classic TV | |
+| | Movies, Shows & Anime | A free public-domain shelf, plus the TMDB catalog with a key |
+| | 15-Min Breaks | Short films, documentaries, sports highlights |
+| | News | World news |
+| | Ambient / PiP | Cab-view trains, space, nature |
+
+There's also a link to [Lulu-fm](https://lulu-fm.vercel.app) for music.
+
+The style, design and training channels are listed in [`lib/picks.ts`](lib/picks.ts). Edit that file to make
+it yours. New uploads are picked up every few hours.
+
+## Keys
+
+| Key | Action |
+| --- | --- |
+| `S` | Tune In: a random item, joined mid-broadcast |
+| `↑` `↓` | Previous / next (previous / next episode for a TMDB show) |
+| `/` | Search |
+| `T` | Theatre mode (`Esc` leaves) |
+| `F` | Fullscreen |
+| `M` | Mute |
+
+Shortcuts are off while you type. Mute can't reach inside third-party embeds.
+
+Two switches change how it plays: **Auto next**, beside the player, rolls on to the next item when one ends;
+**Under 20 min**, at the top, hides longer videos.
+
+## Optional keys
+
+Put these in `.env.local` (see [`.env.example`](.env.example)) and restart. The `NEXT_PUBLIC_*` templates are
+baked in at build time, so with `npm start` run `npm run build` again.
 
 | Variable | What it does |
 | --- | --- |
@@ -34,57 +94,6 @@ shows a "No signal" screen and reconnects by itself.
 
 `./scripts/autostart.sh install` runs the server in the background every time you log in;
 `./scripts/autostart.sh remove` undoes it. It serves the built app, so after changing code run `npm run build`.
-
-## Views
-
-The sidebar leads with style and design, then **Sport**, then **Off Duty**:
-
-- **Style**: how to dress, tailoring, brands and culture, and Japanese fashion channels.
-- **Watches & Shoes**
-- **Design & Architecture**: buildings, homes, branding, and Japanese design channels.
-
-The channels for these are listed in `lib/picks.ts`. New uploads are picked up every few hours, and the
-channel menu at the top narrows a view to one channel. The rest:
-
-- **Motorsport**: live TV channels, then F1 & formula, bikes and the Isle of Man TT, motocross and supercross,
-  rally and Dakar, endurance and GT (including the Suzuka 8 Hours), NASCAR/drag/drift.
-- **Training**: bodybuilding, calisthenics and mobility channels from YouTube (listed in `lib/picks.ts`).
-- **Cartoons**: Looney Tunes, Tom and Jerry, Hanna-Barbera and more from Warner's official channels, free retro,
-  90s and anime TV channels, plus public-domain classics.
-- **Music**: a link to [Lulu-fm](https://lulu-fm.vercel.app).
-- **Comedy & Classic TV**, **Boxing & Football**, **News**.
-- **Movies, Shows & Anime**: a free public-domain shelf, plus the TMDB catalog when a key is set.
-- **HackerTube** and **TristanTube**: the two tech video catalogs.
-- **15-Min Breaks**: short films, documentaries and sports highlights.
-- **Ambient / PiP**: cab-view trains, space, nature.
-
-## Lulu
-
-If Lulu (the desktop pet in the parent folder) is running on this Mac, her menu bar icon has:
-
-- **Watch TV** and **Channel surf**. They start this app if it isn't running.
-- **Break buddy** (off by default): after 50 minutes of work she trots to your cursor. Click her for a random
-  short video; ignore her and she gives up after three minutes.
-
-While something is playing, she sits and watches.
-
-## Keys
-
-| Key | Action |
-| --- | --- |
-| `↑` / `↓` | Previous / next channel (previous / next episode for a TMDB show) |
-| `S` | Tune In: a random item, joined mid-broadcast |
-| `T` | Theater mode (`Esc` leaves) |
-| `M` | Mute |
-| `F` | Fullscreen |
-| `/` | Search |
-
-Shortcuts are off while you type. Mute can't reach inside third-party iframe embeds.
-
-## Modes
-
-- **24/7 Channel Mode** (Motorsport, Cartoons, Comedy and 15-Min Breaks): plays the next item when one ends, and skips ones that fail.
-- **Quick Break (<20m)**: hides videos known to be 20 minutes or longer.
 
 ## Adding content
 
