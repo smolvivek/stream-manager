@@ -14,6 +14,7 @@ import android.view.TextureView;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
@@ -159,6 +160,7 @@ public class PlayerActivity extends Activity {
     private void startEmbed(Library.Item item) {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
+        web.addJavascriptInterface(new Bridge(), "uhfNative");
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -205,7 +207,9 @@ public class PlayerActivity extends Activity {
                 + "function onYouTubeIframeAPIReady(){console.log('API READY');player=new YT.Player('p',{videoId:'" + item.youtubeId + "',"
                 + "playerVars:{autoplay:1,controls:0,rel:0,modestbranding:1,playsinline:1,"
                 + "iv_load_policy:3,disablekb:1,origin:'" + origin + "'},"
-                + "events:{onReady:function(e){e.target.playVideo();e.target.setVolume(100);}}});}"
+                + "events:{onReady:function(e){e.target.playVideo();e.target.setVolume(100);},"
+                + "onStateChange:function(e){if(e.data===1&&window.uhfNative)uhfNative.playing();},"
+                + "onError:function(e){if(window.uhfNative)uhfNative.youtubeError(e.data);}}});}"
                 + "window.uhf={"
                 + "toggle:function(){if(!player)return;"
                 + "player.getPlayerState()===1?player.pauseVideo():player.playVideo();},"
@@ -213,6 +217,37 @@ public class PlayerActivity extends Activity {
                 + "player.seekTo(Math.max(0,player.getCurrentTime()+d),true);}};"
                 + "</script></body></html>";
     }
+
+    /**
+     * YouTube's own verdict on a video: 100 is gone, 101 and 150 mean the owner does not allow it
+     * to be embedded. Either way there is nothing to watch here, so the dial moves on.
+     */
+    private final class Bridge {
+        @JavascriptInterface
+        public void youtubeError(final int code) {
+            runOnUiThread(() -> {
+                if (code != 100 && code != 101 && code != 150) {
+                    showMessage("NO SIGNAL · YOUTUBE " + code);
+                    return;
+                }
+                if (++skipped > 5) {
+                    skipped = 0;
+                    showMessage("NOTHING PLAYABLE IN THIS SECTION");
+                    return;
+                }
+                showMessage("UNAVAILABLE · SKIPPING");
+                step(1);
+            });
+        }
+
+        @JavascriptInterface
+        public void playing() {
+            runOnUiThread(() -> skipped = 0);
+        }
+    }
+
+    /** Consecutive videos YouTube refused; a cap keeps a wall of them from spinning forever. */
+    private int skipped;
 
     private void stop() {
         if (player != null) {

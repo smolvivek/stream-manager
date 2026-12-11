@@ -123,9 +123,11 @@ final class Library {
         return new Page(new JSONObject(body));
     }
 
-    private static String itemsUrl(String server, String category, int offset, int limit) {
+    private static String itemsUrl(String server, String category, String tag, int offset, int limit) {
         // Newest upload first: the TV is for watching what just came out.
-        return server + "/api/items?category=" + category + "&limit=" + limit + "&offset=" + offset + "&order=newest";
+        String url = server + "/api/items?category=" + category + "&limit=" + limit + "&offset=" + offset + "&order=newest";
+        if (tag != null && !tag.isEmpty()) url += "&tag=" + tag;
+        return url;
     }
 
     /** The section being watched and the items loaded for it, shared by the browser and the player. */
@@ -142,6 +144,8 @@ final class Library {
         String server;
         List<Section> sections = new ArrayList<>();
         int sectionIndex;
+        /** A tag inside the section, or null for all of it. */
+        String tag;
         final List<Item> items = new ArrayList<>();
         int total;
         int index;
@@ -173,6 +177,20 @@ final class Library {
         void setSection(int at) {
             if (at == sectionIndex && !items.isEmpty()) return;
             sectionIndex = Math.max(0, Math.min(at, Math.max(0, sections.size() - 1)));
+            tag = null;
+            items.clear();
+            total = 0;
+            index = 0;
+            loading = false;
+            epoch++;
+            wanted = -1;
+        }
+
+        /** Narrows the section to one of its tags; null shows all of it. */
+        void setTag(String at) {
+            String next = at == null || at.isEmpty() ? null : at;
+            if (next == null ? tag == null : next.equals(tag)) return;
+            tag = next;
             items.clear();
             total = 0;
             index = 0;
@@ -203,7 +221,7 @@ final class Library {
             final int startedAt = epoch;
             final int offset = items.size();
             loading = true;
-            Api.get(itemsUrl(server, section().id, offset, PAGE), Library::page, (result, error) -> {
+            Api.get(itemsUrl(server, section().id, tag, offset, PAGE), Library::page, (result, error) -> {
                 loading = false;
                 if (startedAt != epoch) {
                     // The section changed while this was in flight: drop it and load the new one.

@@ -85,12 +85,24 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         header.addView(scroll);
 
+        tagScroll = new HorizontalScrollView(this);
+        tagScroll.setHorizontalScrollBarEnabled(false);
+        tagScroll.setClipToPadding(false);
+        tagScroll.setVisibility(View.GONE);
+        tagRail = new LinearLayout(this);
+        tagRail.setOrientation(LinearLayout.HORIZONTAL);
+        tagRail.setPadding(0, 0, 0, Ui.dp(this, 10));
+        tagScroll.addView(tagRail, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        header.addView(tagScroll);
+
         View rule = new View(this);
         rule.setBackgroundColor(Ui.LINE);
         header.addView(rule, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
         root.addView(header);
 
         list = new ListView(this);
+        list.setId(View.generateViewId());
         list.setBackgroundColor(Ui.BLACK);
         list.setDivider(null);
         list.setDividerHeight(0);
@@ -124,6 +136,9 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout rail;
+    private HorizontalScrollView tagScroll;
+    private LinearLayout tagRail;
+    private final List<TextView> tagChips = new ArrayList<>();
 
     private void loadSections() {
         Api.get(session.server + "/api/library", Library::sections, (sections, error) -> {
@@ -145,6 +160,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < session.sections.size(); i++) {
             Library.Section section = session.sections.get(i);
             TextView chip = Ui.chip(this, section.label + "  " + section.count);
+            chip.setId(View.generateViewId());
             final int index = i;
             chip.setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) select(index);
@@ -170,6 +186,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < chips.size(); i++) chips.get(i).setSelected(i == index);
         Library.Section section = session.sections.get(index);
         heading.setText(section.group == null ? "LIBRARY" : section.group.toUpperCase());
+        buildTagChips(section);
         if (!changed) return;
         session.setSection(index);
         adapter.notifyDataSetChanged();
@@ -178,6 +195,59 @@ public class MainActivity extends Activity {
         status.setText("TUNING…");
         status.setTextColor(Ui.MUTED);
         loadMore();
+    }
+
+    /** The tags inside a section, as a second rail: Films > all, Bollywood, Tollywood, Hollywood. */
+    private void buildTagChips(final Library.Section section) {
+        tagRail.removeAllViews();
+        tagChips.clear();
+        if (section.tags.isEmpty()) {
+            tagScroll.setVisibility(View.GONE);
+            return;
+        }
+        tagScroll.setVisibility(View.VISIBLE);
+        addTagChip(null, "All");
+        for (Library.Tag tag : section.tags) addTagChip(tag.id, tag.label);
+
+        // Explicit targets: relying on geometry here sent Down straight past the tags into the list.
+        int sectionChip = chips.isEmpty() ? View.NO_ID
+                : chips.get(Math.min(session.sectionIndex, chips.size() - 1)).getId();
+        for (TextView chip : tagChips) {
+            chip.setNextFocusUpId(sectionChip);
+            chip.setNextFocusDownId(list.getId());
+        }
+        for (int i = 0; i < chips.size(); i++) chips.get(i).setNextFocusDownId(tagChips.get(0).getId());
+        list.setNextFocusUpId(selectedTagChip(sectionChip));
+    }
+
+    /** The chip for the tag in use, so Up from the list returns there. */
+    private int selectedTagChip(int fallback) {
+        for (int i = 0; i < tagChips.size(); i++) if (tagChips.get(i).isSelected()) return tagChips.get(i).getId();
+        return fallback;
+    }
+
+    private void addTagChip(final String id, String label) {
+        final boolean active = id == null ? session.tag == null : id.equals(session.tag);
+        TextView chip = Ui.chip(this, label);
+        chip.setId(View.generateViewId());
+        chip.setSelected(active);
+        chip.setOnClickListener(v -> {
+            session.setTag(id);
+            for (int i = 0; i < tagChips.size(); i++) tagChips.get(i).setSelected(tagChips.get(i) == chip);
+            adapter.notifyDataSetChanged();
+            list.setSelection(0);
+            status.setVisibility(View.VISIBLE);
+            status.setText("TUNING…");
+            status.setTextColor(Ui.MUTED);
+            loadMore();
+            list.requestFocus();
+            list.setSelection(0);
+        });
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.rightMargin = Ui.dp(this, 8);
+        tagRail.addView(chip, params);
+        tagChips.add(chip);
     }
 
     private void loadMore() {
