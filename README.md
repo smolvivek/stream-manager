@@ -144,6 +144,10 @@ The proxy will fetch any http(s) URL, so do not expose this app to a network.
 
 Only add streams you have the right to watch.
 
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The system design and categories are fixed; additions follow them.
+
 ## License
 
 [MIT](LICENSE). The videos, channels and catalogs belong to their owners.
