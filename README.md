@@ -106,6 +106,17 @@ shows a "No signal" screen and reconnects by itself.
 `./scripts/autostart.sh install` runs the server in the background every time you log in;
 `./scripts/autostart.sh remove` undoes it. It serves the built app, so after changing code run `npm run build`.
 
+## Watch on your phone
+
+With [Tailscale](https://tailscale.com) on both the computer and the phone, the app can be reached privately
+from anywhere, as long as the computer is awake.
+
+1. In `.env.local`, set `UHF_ALLOWED_HOSTS` to the computer's Tailscale name, such as `my-mac.tail1234.ts.net`.
+2. Restart the app, then run `tailscale serve --bg --https=3456 http://127.0.0.1:3456`.
+3. On the phone, open `https://my-mac.tail1234.ts.net:3456`. On iOS, Share → Add to Home Screen.
+
+Use `serve`, never `funnel`: `funnel` would put the app on the public internet.
+
 ## Adding content
 
 Paste a YouTube, Vimeo, Dailymotion, Twitch, Reddit or Streamable link with type **Auto** and it plays in that
@@ -139,7 +150,8 @@ Streams you added to the older `data/streams.json` are imported on first run; th
 
 ## Local only
 
-The server listens on `127.0.0.1` and the API rejects non-local and cross-site requests.
+The server listens on `127.0.0.1` and the API rejects cross-site requests, and any hostname that isn't local or
+listed in `UHF_ALLOWED_HOSTS`.
 The proxy will fetch any http(s) URL, so do not expose this app to a network.
 
 Only add streams you have the right to watch.
