@@ -28,10 +28,12 @@ export function parseFilters(params: URLSearchParams): ItemFilters {
     q: params.get("q")?.trim().slice(0, 100) || undefined,
     quick: params.get("quick") === "1",
     favorites: params.get("favorites") === "1",
+    // Not a section of its own: the TV app's "Live TV" gathers these from all of them.
+    live: category === "live",
   };
 }
 
-function where({ category, tag, channel, q, quick, favorites }: ItemFilters) {
+function where({ category, tag, channel, q, quick, favorites, live }: ItemFilters) {
   const clauses: string[] = [];
   const values: (string | number)[] = [];
   const add = (clause: string, ...params: (string | number)[]) => {
@@ -42,6 +44,7 @@ function where({ category, tag, channel, q, quick, favorites }: ItemFilters) {
   if (tag) add("tag = ?", tag);
   if (channel) add("channel = ?", channel);
   if (favorites) add("favorite = 1");
+  if (live) add("isLive = 1");
   // Unknown length counts as short: most HackerTube videos have none.
   if (quick) add("(isLive = 1 OR durationSeconds IS NULL OR durationSeconds < ?)", QUICK_BREAK_SECONDS);
   const words = q?.split(/\s+/).filter(Boolean) ?? [];

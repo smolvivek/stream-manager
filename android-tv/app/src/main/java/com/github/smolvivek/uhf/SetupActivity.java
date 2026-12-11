@@ -87,7 +87,7 @@ public class SetupActivity extends Activity {
             connection.setRequestProperty("Accept", "application/json");
             int code = connection.getResponseCode();
             if (code == 403) {
-                return "The server refused this TV. Add this TV's address to UHF_ALLOWED_HOSTS in .env.local and restart it.";
+                return "The server refused this address. Add it to UHF_ALLOWED_HOSTS in the server's .env.local and restart it.";
             }
             if (code == 404) {
                 return "That address answered, but there is no UHF TV server there.";

@@ -65,6 +65,7 @@ export const VIEWS: View[] = [
     group: "Sport",
     label: "Boxing & Football",
     tags: [
+      { id: "tv", label: "Live TV Channels" },
       { id: "boxing", label: "Boxing" },
       { id: "football", label: "Football" },
       { id: "combat", label: "MMA & Kickboxing" },
@@ -176,7 +177,10 @@ export const VIEWS: View[] = [
     id: "news",
     group: "Off Duty",
     label: "News",
-    tags: [{ id: "world", label: "World News" }],
+    tags: [
+      { id: "world", label: "World News" },
+      { id: "india", label: "India" },
+    ],
   },
   {
     id: "ambient",
