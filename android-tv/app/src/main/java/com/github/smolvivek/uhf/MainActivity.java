@@ -273,10 +273,10 @@ public class MainActivity extends Activity {
                 return;
             }
             list.requestFocus();
-            status.setVisibility(View.VISIBLE);
-            status.setTextColor(Ui.MUTED);
-            status.setText(page.query.toUpperCase() + "  ·  " + page.library + " IN LIBRARY"
-                    + (page.external > 0 ? "  ·  " + page.external + " ON YOUTUBE" : ""));
+            // The count goes in the header: over the list it sat on top of the first thumbnail.
+            heading.setText(page.query.toUpperCase() + "  ·  " + page.total
+                    + (page.external > 0 ? "  ·  " + page.external + " FROM YOUTUBE" : ""));
+            status.setVisibility(View.GONE);
         });
     }
 
