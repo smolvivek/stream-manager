@@ -8,6 +8,12 @@ it and plays what you pick. Add sources to the server and they appear here witho
 
 ## What it looks like
 
+![The library: a section rail over the channels in it](screenshots/library.jpg)
+
+![Playing full screen](screenshots/playing.jpg)
+
+![First run: the address of the server](screenshots/server.jpg)
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ UHF TV                                    LIBRARY            │
