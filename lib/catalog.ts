@@ -177,10 +177,7 @@ export const VIEWS: View[] = [
     id: "news",
     group: "Off Duty",
     label: "News",
-    tags: [
-      { id: "world", label: "World News" },
-      { id: "india", label: "India" },
-    ],
+    tags: [{ id: "world", label: "World News" }],
   },
   {
     id: "ambient",
