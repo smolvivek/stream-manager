@@ -4,7 +4,15 @@ import type { CategoryId } from "./types";
 import { youtubeWatchUrl } from "./youtube";
 
 /** YouTube channels for style, watches and shoes, design, boxing, training, cartoons, short films and documentaries. */
-const CHANNELS: [name: string, id: string, category: CategoryId, tag: string][] = [
+const CHANNELS: [name: string, id: string, category: CategoryId, tag: string, only?: RegExp][] = [
+  // Playlists (ids starting "PL") come first, so they claim their videos before the whole channel does.
+  ["The Flintstones", "PLnurtxqhggI9c1JUfQ3JBPPk7LEqwkT5Q", "cartoons", "classic"],
+  ["The Jetsons", "PLnurtxqhggI-h7F6ipMee8Jy4D1NP8Q3Z", "cartoons", "classic"],
+  ["Jonny Quest", "PLnurtxqhggI-W21BBx_FEdgYhmH1pjdc1", "cartoons", "classic"],
+  ["Saturday Morning Cartoons", "PLnurtxqhggI_b4eirSz3uI4pK5BiBSbwO", "cartoons", "classic"],
+  ["Best of Hanna-Barbera", "PLnurtxqhggI825SYrYSHw9fam0WPX62gk", "cartoons", "classic"],
+  // This channel also posts live-action films, so only its cartoons are taken.
+  ["Warner Bros. Classics", "UCU0rIMU3k_AsVA8d6N1B03w", "cartoons", "classic", /looney|bugs bunny|daffy|tom and jerry|flintstone|jetson|caveman|space ghost|jonny quest|swat kats|centurions|hanna|wally gator|yogi|scooby/i],
   ["Tim Dessaint", "UCfJrdVVcWZMHLC--a4ovLLQ", "style", "how-to"],
   ["Parker York Smith", "UCDHnXzXMy11cWm95J-Lw-bQ", "style", "how-to"],
   ["Real Men Real Style", "UCmRfQHc3U4fV1-i8Ry1HmtA", "style", "how-to"],
@@ -54,9 +62,19 @@ const CHANNELS: [name: string, id: string, category: CategoryId, tag: string][] 
   ["Squat University", "UCyPYQTT20IgzVw92LDvtClw", "training", "mobility"],
   ["WB Kids", "UC9trsD1jCTXXtN3xIOIU8gg", "cartoons", "classic"],
   ["Generation WB", "UCzWxR7srCLRQLTr1CaLStig", "cartoons", "classic"],
-  ["Mr Bean", "UCkAGrHCLFmlK3H2kd6isipg", "cartoons", "classic"],
   ["Teenage Mutant Ninja Turtles", "UCTsgmnXbWotzbR36vU0YPrA", "cartoons", "action"],
   ["Cartoon Network UK", "UCGydrkfIhUDNCotYQI8TJhA", "cartoons", "action"],
+  ["Premier League", "UCG5qGWdu8nIRZqJ_GgDwQ-w", "sports", "football"],
+  ["Bundesliga", "UC6UL29enLNe4mqwTfAyeNuw", "sports", "football"],
+  ["FC Barcelona", "UC14UlmYlSNiQCBe9Eookf_A", "sports", "football"],
+  ["UFC", "UCvgfXK4nTYKudb0rFR6noLA", "sports", "combat"],
+  ["Red Bull Bike", "UCXqlds5f7B2OOs9vQuevl4A", "breaks", "sports"],
+  ["FIA World Rally Championship", "UC5G6kTnHXDz0WIBC2VGBOqg", "breaks", "sports"],
+  ["Computerphile", "UC9-y-6csu5WGm29I7JiwpnA", "breaks", "docs"],
+  ["Vox", "UCLXo7UDZvByw2ixzpQCufnA", "breaks", "docs"],
+  ["RailCowGirl", "UCj-Xm8j6WBgKY8OG7s9r2vQ", "ambient", "trains"],
+  ["AKSense - Zurich", "UCFvGKq8YiuGQKmrgHCZFakg", "ambient", "trains"],
+  ["lorirocks777", "UCNvqtvsiczNTQLwuUwHGndQ", "ambient", "trains"],
   ["Omeleto", "UCTMt7iMWa7jy0fNXIktwyLA", "breaks", "shorts"],
   ["GOBELINS Paris", "UC-vrN89jIox3XqAKbEMeFgQ", "breaks", "shorts"],
   ["Blender Studio", "UCz75RVbH8q2jdBJ4SnwuZZQ", "breaks", "shorts"],
@@ -79,9 +97,8 @@ const decode = (value: string) =>
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
 
-/** YouTube's automatic playlists: UULP is a channel's most popular videos, UULF its newest. Neither has Shorts. */
-async function feed(prefix: "UULP" | "UULF", channelId: string) {
-  const response = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${prefix}${channelId.slice(2)}`, {
+async function feed(playlistId: string) {
+  const response = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`, {
     signal: AbortSignal.timeout(20_000),
     cache: "no-store",
   });
@@ -89,7 +106,8 @@ async function feed(prefix: "UULP" | "UULF", channelId: string) {
   return [...(await response.text()).matchAll(/<entry>([\s\S]*?)<\/entry>/g)].flatMap(([, entry]) => {
     const id = entry.match(/<yt:videoId>([\w-]{11})</)?.[1];
     const title = decode(entry.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "").trim();
-    return id && title && !/#shorts|israetel/i.test(title) ? [{ id, title }] : [];
+    const published = entry.match(/<published>([^<]+)</)?.[1] ?? "";
+    return id && title && !/#shorts|israetel/i.test(title) ? [{ id, title, published }] : [];
   });
 }
 
@@ -97,22 +115,24 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function ingestPicks(log: (message: string) => void): Promise<number> {
   log("Fetching the YouTube picks");
-  const videosFrom = async ([name, channelId]: (typeof CHANNELS)[number]) => {
-    const [popular, newest] = await Promise.all(
-      (["UULP", "UULF"] as const).map((prefix) =>
-        feed(prefix, channelId)
+  const videosFrom = async ([name, sourceId, , , only]: (typeof CHANNELS)[number]) => {
+    // A channel has automatic playlists: UULF is its newest videos, UULP its most popular. Neither has Shorts.
+    const playlists = sourceId.startsWith("PL") ? [sourceId] : ["UULF", "UULP"].map((prefix) => prefix + sourceId.slice(2));
+    const [first, popular = []] = await Promise.all(
+      playlists.map((id) =>
+        feed(id)
           // YouTube sometimes drops requests, so wait a little and try again.
-          .catch(() => pause(2000).then(() => feed(prefix, channelId)))
-          .catch(() => pause(6000).then(() => feed(prefix, channelId)))
+          .catch(() => pause(2000).then(() => feed(id)))
+          .catch(() => pause(6000).then(() => feed(id)))
           .catch((error: Error) => {
             log(`${name}: ${error.message}`);
             return [];
           }),
       ),
     );
-    // Mostly the hits, with something new every third place.
-    const mixed = popular.flatMap((video, i) => (i % 2 ? [video, ...newest.slice((i - 1) / 2, (i + 1) / 2)] : [video]));
-    const unique = [...new Map([...mixed, ...newest].map((v) => [v.id, v])).values()];
+    // New uploads first, then the hits.
+    const newest = [...first].sort((a, b) => b.published.localeCompare(a.published));
+    const unique = [...new Map([...newest, ...popular].map((v) => [v.id, v])).values()].filter((v) => !only || only.test(v.title));
     const ok = await Promise.all(unique.map((v) => embeddable(v.id)));
     return unique.filter((_, i) => ok[i]);
   };
@@ -149,6 +169,14 @@ export async function ingestPicks(log: (message: string) => void): Promise<numbe
     });
   }
   if (!items.length) throw new Error("No videos came back. Check your connection.");
-  upsertItems(getDb(), items);
+  const db = getDb();
+  const names = CHANNELS.map(([name]) => name);
+  db.transaction(() => {
+    // Drop channels that were taken off the list. Favorites stay.
+    db.prepare(`DELETE FROM items WHERE source = 'picks' AND favorite = 0 AND channel NOT IN (${names.map(() => "?").join()})`).run(...names);
+    // Videos no longer in a feed stay in the library, behind the fresh ones.
+    db.prepare("UPDATE items SET sortOrder = -500000 WHERE source = 'picks'").run();
+    upsertItems(db, items);
+  })();
   return items.length;
 }

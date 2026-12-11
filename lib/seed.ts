@@ -48,16 +48,9 @@ function ia(category: CategoryId, tag: string, item: string, file: string, title
 
 export const SEEDS: Seed[] = [
   // Motorsport, sports and news.
-  yt("motorsport", "single-seater", "i5EnUkFLaWs", "F1: Our first win of 2026, behind the charge", "Oracle Red Bull Racing", "8:05"),
-  yt("motorsport", "bikes", "_rbk-REmCbg", "MotoGP Highlights: 2026 German GP", "MotoGP", "18:09"),
-  yt("motorsport", "endurance", "ZPOh8z-Nflc", "WEC Race Highlights: 6 Hours of Monza 2026", "FIA World Endurance Championship", "15:50"),
-  yt("sports", "football", "NQlZ2ADavLQ", "Every goal from Matchweek 14, 2026/27", "Premier League", "3:38"),
-  yt("sports", "football", "h6LjG_q1tgY", "FC Barcelona 5-2 Rayo Vallecano, 2026/27", "FC Barcelona", "3:19"),
-  yt("sports", "football", "XkcX_NBqIy8", "All Highlights: Matchday 12", "Bundesliga", "28:13"),
   yt("news", "world", "gCNeDWCI0vo", "Al Jazeera English, live", "Al Jazeera English"),
   yt("news", "world", "LuKwFajn37U", "DW News, live", "DW News"),
   yt("news", "world", "HvZt-nh9sGg", "FRANCE 24 English, live", "FRANCE 24"),
-  yt("sports", "combat", "cDP604urgHg", "Free fight: Prochazka vs Rountree Jr.", "UFC", "15:40"),
 
   // Public-domain cartoons and comedy.
   ia("cartoons", "action", "superman_the_mechanical_monsters", "superman_the_mechanical_monsters_512kb.mp4", "Superman: The Mechanical Monsters (1941)", 615),
@@ -74,17 +67,6 @@ export const SEEDS: Seed[] = [
   ia("comedy", "comedy", "charlie-chaplin-.-the-immigrant-1917-restored-silent-short-film-noir-comedy", "Charlie Chaplin . The Immigrant (1917 Restored Silent Short Film Noir Comedy).mp4", "Charlie Chaplin: The Immigrant (1917)", 1471),
 
   // 15-Min Breaks. HackerTube and TristanTube are filled by `npm run ingest`.
-  yt("breaks", "shorts", "eRsGyueVLvQ", "Sintel", "Blender", "14:48"),
-  yt("breaks", "shorts", "WhWc3b3KhnY", "Spring", "Blender Studio", "7:45"),
-  yt("breaks", "shorts", "kNw8V_Fkw28", "Hair Love (Oscar-winning short)", "Sony Pictures Animation", "6:48"),
-  yt("breaks", "shorts", "aqz-KE-bpKQ", "Big Buck Bunny", "Blender", "10:35"),
-  yt("breaks", "shorts", "UXqq0ZvbOnk", "Charge", "Blender Studio", "4:23"),
-  yt("breaks", "docs", "0fKBhvDjuy0", "Powers of Ten (1977)", "Eames Office", "9:01"),
-  yt("breaks", "docs", "vvKbMueRzrI", "How WiFi Works", "Computerphile", "17:19"),
-  yt("breaks", "docs", "VYJtb2YXae8", "Why we all need subtitles now", "Vox", "10:43"),
-  yt("breaks", "docs", "MBRqu0YOH14", "Optimistic Nihilism", "Kurzgesagt", "7:26"),
-  yt("breaks", "sports", "00OMO5_Culw", "The wildest moments of Red Bull Hardline", "Red Bull Bike", "17:03"),
-  yt("breaks", "sports", "A0_AfLeib5I", "Best of WRC 2026: action and raw sound", "FIA World Rally Championship", "13:55"),
 
   // Movies, Shows & Anime: a free shelf that works without a TMDB key.
   ia("movies", "movie", "PhantasmagoriaTheater-NightOfTheLivingDead1968321", "PhantasmagoriaTheater-NightOfTheLivingDead1968321_512kb.mp4", "Night of the Living Dead (1968)", 5741),
@@ -95,9 +77,6 @@ export const SEEDS: Seed[] = [
   ia("movies", "anime", "momotaro-no-umiwashi-1943", "Momotaro no umiwashi (1943).mp4", "Momotaro's Sea Eagles (1943)", 2197),
 
   // Ambient / PiP
-  yt("ambient", "trains", "FBudxorCBCY", "Cab view: golden autumn on the Bergen Line", "RailCowGirl", "3:59:40"),
-  yt("ambient", "trains", "h0vrvXBLoCU", "Cab ride: Grindelwald to Interlaken in winter", "AKSense - Zurich", "30:59"),
-  yt("ambient", "trains", "XsVJ8PCV-0M", "Cab ride: St. Moritz to Tirano, fresh snow", "lorirocks777", "2:00:22"),
   yt("ambient", "space", "zY-ep8L9KGQ", "Live video from the International Space Station", "NASA"),
   yt("ambient", "space", "fO9e9jnhYK8", "Live 4K video of Earth from orbit", "Sen"),
 

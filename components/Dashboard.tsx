@@ -10,6 +10,7 @@ import { useStored } from "@/lib/storage";
 import { useRemote } from "@/lib/use-remote";
 import type { CategoryId, Item, ItemFilters, ItemPage, TmdbResult } from "@/lib/types";
 import Catalog from "./Catalog";
+import ChannelSelect from "./ChannelSelect";
 import type { Source } from "./engines";
 import Episodes from "./Episodes";
 import ImportModal from "./ImportModal";
@@ -33,6 +34,8 @@ let playCounter = 0;
 export default function Dashboard() {
   const [view, setView] = useState<CategoryId>("style");
   const [tag, setTag] = useState("");
+  /** "" means every channel. */
+  const [channel, setChannel] = useState("");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   /** True: the player fills the stage. False: you're browsing and it shrinks to the corner. */
@@ -63,8 +66,8 @@ export default function Dashboard() {
     () =>
       searching && !catalog
         ? { q: query, quick, favorites }
-        : { category: view, tag: tag || undefined, q: query || undefined, quick, favorites },
-    [view, tag, query, searching, catalog, quick, favorites],
+        : { category: view, tag: tag || undefined, channel: channel || undefined, q: query || undefined, quick, favorites },
+    [view, tag, channel, query, searching, catalog, quick, favorites],
   );
   const filtersKey = JSON.stringify(filters);
 
@@ -144,6 +147,7 @@ export default function Dashboard() {
   const navigate = (next: CategoryId, nextTag: string) => {
     setView(next);
     setTag(nextTag);
+    setChannel("");
     setSearch("");
     setQuery("");
     setTheater(false);
@@ -308,6 +312,7 @@ export default function Dashboard() {
               </button>
             )}
           </label>
+          {!catalog && !searching && <ChannelSelect key={`${view}-${tag}-${version}`} view={view} tag={tag} value={channel} onChange={(next) => { setChannel(next); setStage(false); }} />}
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <IconButton label="Show favorites only" pressed={favorites} onClick={() => setFavorites(!favorites)}>
               <Star className={`size-4 ${favorites ? "fill-signal text-signal" : ""}`} />

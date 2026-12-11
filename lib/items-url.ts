@@ -4,6 +4,7 @@ export function itemsUrl(filters: ItemFilters, extra: Record<string, string | nu
   const params = new URLSearchParams();
   if (filters.category) params.set("category", filters.category);
   if (filters.tag) params.set("tag", filters.tag);
+  if (filters.channel) params.set("channel", filters.channel);
   if (filters.q) params.set("q", filters.q);
   if (filters.quick) params.set("quick", "1");
   if (filters.favorites) params.set("favorites", "1");

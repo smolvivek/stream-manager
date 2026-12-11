@@ -24,13 +24,14 @@ export function parseFilters(params: URLSearchParams): ItemFilters {
   return {
     category: isCategory(category) ? category : undefined,
     tag: params.get("tag") || undefined,
+    channel: params.get("channel") || undefined,
     q: params.get("q")?.trim().slice(0, 100) || undefined,
     quick: params.get("quick") === "1",
     favorites: params.get("favorites") === "1",
   };
 }
 
-function where({ category, tag, q, quick, favorites }: ItemFilters) {
+function where({ category, tag, channel, q, quick, favorites }: ItemFilters) {
   const clauses: string[] = [];
   const values: (string | number)[] = [];
   const add = (clause: string, ...params: (string | number)[]) => {
@@ -39,6 +40,7 @@ function where({ category, tag, q, quick, favorites }: ItemFilters) {
   };
   if (category) add("category = ?", category);
   if (tag) add("tag = ?", tag);
+  if (channel) add("channel = ?", channel);
   if (favorites) add("favorite = 1");
   // Unknown length counts as short: most HackerTube videos have none.
   if (quick) add("(isLive = 1 OR durationSeconds IS NULL OR durationSeconds < ?)", QUICK_BREAK_SECONDS);
@@ -66,6 +68,15 @@ export function listItems(filters: ItemFilters, offset = 0, limit = 100): ItemPa
     .prepare(`SELECT * FROM items ${sql} ORDER BY sortOrder, id LIMIT ? OFFSET ?`)
     .all(...values, limit, offset) as Row[];
   return { items: rows.map(toItem), total };
+}
+
+/** The followed YouTube channels and playlists in a view. */
+export function listChannels({ category, tag }: ItemFilters): string[] {
+  const { sql, values } = where({ category, tag });
+  return getDb()
+    .prepare(`SELECT DISTINCT channel FROM items ${sql ? `${sql} AND` : "WHERE"} source IN ('picks', 'motorsport') ORDER BY channel COLLATE NOCASE`)
+    .pluck()
+    .all(...values) as string[];
 }
 
 export function getItem(id: string): Item | undefined {

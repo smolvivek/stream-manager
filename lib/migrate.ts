@@ -23,7 +23,32 @@ const SEED_MOVES: [youtubeId: string, category: string, tag: string][] = [
   ["cDP604urgHg", "sports", "combat"],
 ];
 
-const VERSION = "2";
+/** Single videos that used to be built in. Their channels are followed instead (lib/picks.ts). */
+const REPLACED_BY_CHANNELS = [
+  "i5EnUkFLaWs",
+  "_rbk-REmCbg",
+  "ZPOh8z-Nflc",
+  "NQlZ2ADavLQ",
+  "h6LjG_q1tgY",
+  "XkcX_NBqIy8",
+  "cDP604urgHg",
+  "eRsGyueVLvQ",
+  "WhWc3b3KhnY",
+  "kNw8V_Fkw28",
+  "aqz-KE-bpKQ",
+  "UXqq0ZvbOnk",
+  "0fKBhvDjuy0",
+  "vvKbMueRzrI",
+  "VYJtb2YXae8",
+  "MBRqu0YOH14",
+  "00OMO5_Culw",
+  "A0_AfLeib5I",
+  "FBudxorCBCY",
+  "h0vrvXBLoCU",
+  "XsVJ8PCV-0M",
+];
+
+const VERSION = "3";
 
 /** One-time move of an existing library to the genre layout. Favorites and added streams are kept. */
 export function migrate(db: DB) {
@@ -36,6 +61,8 @@ export function migrate(db: DB) {
     for (const [youtubeId, category, tag] of SEED_MOVES) seed.run(category, tag, youtubeId);
     const move = db.prepare("UPDATE items SET category = ?, tag = ? WHERE category = ? AND tag = ?");
     for (const [from, to] of MOVES) move.run(...to, ...from);
+    const drop = db.prepare("DELETE FROM items WHERE source = 'seed' AND favorite = 0 AND youtubeId = ?");
+    for (const youtubeId of REPLACED_BY_CHANNELS) drop.run(youtubeId);
     db.prepare("INSERT OR REPLACE INTO meta VALUES ('schema', ?)").run(VERSION);
   }).immediate();
 }

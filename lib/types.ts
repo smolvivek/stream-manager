@@ -34,6 +34,7 @@ export interface Item {
 export interface ItemFilters {
   category?: CategoryId;
   tag?: string;
+  channel?: string;
   q?: string;
   /** Only on-demand items under 20 minutes (live broadcasts are left alone). */
   quick?: boolean;

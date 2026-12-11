@@ -1,6 +1,6 @@
 "use client";
 
-import { Clapperboard, Coffee, DraftingCompass, Dumbbell, Flag, Laugh, Newspaper, Plus, Settings, Shirt, Trophy, Tv, Watch, Waves } from "lucide-react";
+import { ArrowUpRight, Clapperboard, Coffee, DraftingCompass, Dumbbell, Flag, Laugh, Music, Newspaper, Plus, Settings, Shirt, Trophy, Tv, Watch, Waves } from "lucide-react";
 import { VIEWS } from "@/lib/catalog";
 import type { CategoryId } from "@/lib/types";
 import { IconButton, ghostButton } from "./ui";
@@ -80,6 +80,18 @@ export default function Sidebar({ view, tag, onSelect, onAdd, onSettings }: {
             </li>
           );
         })}
+        <li className="border-b border-zinc-800">
+          <a
+            href="https://lulu-fm.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="label flex w-full items-center gap-3 px-4 py-2.5 text-zinc-300 transition-colors hover:bg-zinc-900"
+          >
+            <Music className="size-3.5 shrink-0 text-zinc-600" />
+            <span className="flex-1">Music · Lulu-fm</span>
+            <ArrowUpRight className="size-3.5 shrink-0" />
+          </a>
+        </li>
       </ul>
       <div className="flex items-center gap-2 border-t border-zinc-800 p-3">
         <button onClick={onAdd} className={`${ghostButton} flex flex-1 items-center justify-center gap-2`}>

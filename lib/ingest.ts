@@ -137,7 +137,9 @@ async function run(sources: readonly CurationSource[], log: Log): Promise<Ingest
 }
 
 // On globalThis because the dev server re-evaluates modules, which would otherwise allow two runs at once.
-const state = globalThis as unknown as { ingestRun?: Promise<IngestResult> | null; autoIngestTried?: boolean };
+const state = globalThis as unknown as { ingestRun?: Promise<IngestResult> | null; autoIngestAt?: number };
+
+const REFRESH_MS = 3 * 60 * 60 * 1000;
 
 export function ingestCurations(sources: readonly CurationSource[] = CURATION_SOURCES, log: Log = () => {}) {
   state.ingestRun ??= run(sources, log).finally(() => (state.ingestRun = null));
@@ -146,10 +148,10 @@ export function ingestCurations(sources: readonly CurationSource[] = CURATION_SO
 
 export const isIngesting = () => !!state.ingestRun;
 
-/** Downloads missing catalogs and the latest race videos, in the background. Once per server start. */
+/** Downloads missing catalogs and the channels' latest videos, in the background. At most every few hours. */
 export function autoIngest() {
-  if (state.autoIngestTried) return;
-  state.autoIngestTried = true;
+  if (state.autoIngestAt && Date.now() - state.autoIngestAt < REFRESH_MS) return;
+  state.autoIngestAt = Date.now();
   const have = new Set(curationStats().map((s) => s.source));
   const missing = CURATION_SOURCES.filter((s) => s === "motorsport" || s === "picks" || !have.has(s));
   if (missing.length) void ingestCurations(missing, (m) => console.log(`[ingest] ${m}`));

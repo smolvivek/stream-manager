@@ -43,12 +43,15 @@ The sidebar leads with style and design, then **Sport**, then **Off Duty**:
 - **Watches & Shoes**
 - **Design & Architecture**: buildings, homes, branding, and Japanese design channels.
 
-The channels for these are listed in `lib/picks.ts`. The rest:
+The channels for these are listed in `lib/picks.ts`. New uploads are picked up every few hours, and the
+channel menu at the top narrows a view to one channel. The rest:
 
 - **Motorsport**: live TV channels, then F1 & formula, bikes and the Isle of Man TT, motocross and supercross,
   rally and Dakar, endurance and GT (including the Suzuka 8 Hours), NASCAR/drag/drift.
 - **Training**: bodybuilding, calisthenics and mobility channels from YouTube (listed in `lib/picks.ts`).
-- **Cartoons**: free retro, 90s and anime channels, plus public-domain classics.
+- **Cartoons**: Looney Tunes, Tom and Jerry, Hanna-Barbera and more from Warner's official channels, free retro,
+  90s and anime TV channels, plus public-domain classics.
+- **Music**: a link to [Lulu-fm](https://lulu-fm.vercel.app).
 - **Comedy & Classic TV**, **Sports**, **News**.
 - **Movies, Shows & Anime**: a free public-domain shelf, plus the TMDB catalog when a key is set.
 - **15-Min Breaks**: HackerTube, TristanTube, shorts, docs and sports.

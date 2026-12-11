@@ -1,5 +1,5 @@
 import { autoIngest } from "@/lib/ingest";
-import { addItems, getItem, listItems, parseFilters, userSortOrder } from "@/lib/items";
+import { addItems, getItem, listChannels, listItems, parseFilters, userSortOrder } from "@/lib/items";
 import { fail, parseStreamInput } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +9,7 @@ export async function GET(request: Request) {
   autoIngest();
   const params = new URL(request.url).searchParams;
   const filters = parseFilters(params);
+  if (params.get("channels") === "1") return Response.json(listChannels(filters));
   if (params.get("random") === "1") {
     const { total } = listItems(filters, 0, 0);
     if (!total) return Response.json({ item: null, index: 0, total });
