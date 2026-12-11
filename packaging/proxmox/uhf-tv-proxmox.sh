@@ -175,8 +175,9 @@ EOF
   ok "Answering on port ${PORT}"
 
   # Fetch the catalog now rather than when the first viewer opens the app.
-  (curl -fsS -m 900 -X POST "http://127.0.0.1:${PORT}/api/ingest/curations" \
-    -H 'content-type: application/json' -d '{}' >/var/log/uhf-tv-ingest.log 2>&1 &)
+  # nohup, because this script exits and the request must outlive it.
+  nohup curl -fsS -m 900 -X POST "http://127.0.0.1:${PORT}/api/ingest/curations" \
+    -H 'content-type: application/json' -d '{}' >/var/log/uhf-tv-ingest.log 2>&1 &
   ok "Fetching the catalog in the background (log in /var/log/uhf-tv-ingest.log)"
 }
 
