@@ -134,6 +134,18 @@ download takes a few minutes in the background.
 Leave `UHF_ALLOWED_HOSTS` out and the API answers `localhost` only: the page loads and the lists
 stay empty. The 403 it returns names the hostname to add.
 
+**Proxmox VE** — one command on the host, which creates a Debian LXC and installs the app inside:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/smolvivek/uhf-tv/main/packaging/proxmox/uhf-tv-proxmox.sh)"
+```
+
+It works out the container's address while it installs, writes it into the service's
+`UHF_ALLOWED_HOSTS`, and prints it when it finishes. Variables (storage, cores, memory, branch,
+extra hostnames, unattended): [`packaging/README.md`](packaging/README.md).
+
+Data lives in `/data/library.db`, or `/var/lib/uhf-tv/library.db` on Proxmox, and survives updates.
+
 ## Watch on your phone
 
 With [Tailscale](https://tailscale.com) on both the computer and the phone, the app can be reached privately
