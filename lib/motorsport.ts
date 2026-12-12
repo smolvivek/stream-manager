@@ -1,4 +1,6 @@
 import { getDb, upsertItems, type NewItem } from "./db";
+import { describeError } from "./errors";
+import { limited, within } from "./limit";
 import { youtubeWatchUrl } from "./youtube";
 
 /**
@@ -39,6 +41,7 @@ type Channel = (typeof CHANNELS)[number];
 interface Video {
   id: string;
   title: string;
+  published: string;
   series: Channel;
 }
 
@@ -53,17 +56,20 @@ const decode = (value: string) =>
 
 /** The channel's newest uploads, without Shorts. */
 async function latest(series: Channel): Promise<Video[]> {
-  const response = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${series.id}`, {
-    signal: AbortSignal.timeout(20_000),
-    cache: "no-store",
-  });
+  const response = await limited(() =>
+    fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${series.id}`, {
+      signal: AbortSignal.timeout(20_000),
+      cache: "no-store",
+    }),
+  );
   if (!response.ok) throw new Error(`${response.status}`);
   const videos: Video[] = [];
   for (const [, entry] of (await response.text()).matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
     const id = entry.match(/<yt:videoId>([\w-]{11})</)?.[1];
     const title = decode(entry.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "").trim();
+    const published = entry.match(/<published>([^<]+)</)?.[1] ?? "";
     if (!id || !title || entry.includes("youtube.com/shorts/") || /#shorts/i.test(title)) continue;
-    videos.push({ id, title, series });
+    videos.push({ id, title, published, series });
   }
   return videos;
 }
@@ -72,9 +78,11 @@ async function latest(series: Channel): Promise<Video[]> {
 export async function embeddable(id: string): Promise<boolean> {
   try {
     const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(youtubeWatchUrl(id))}`;
-    const response = await fetch(url, { signal: AbortSignal.timeout(10_000), cache: "no-store" });
-    await response.body?.cancel();
-    return ![401, 403, 404].includes(response.status);
+    return await limited(async () => {
+      const response = await fetch(url, { signal: AbortSignal.timeout(10_000), cache: "no-store" });
+      await response.body?.cancel();
+      return ![401, 403, 404].includes(response.status);
+    });
   } catch {
     return true;
   }
@@ -83,12 +91,17 @@ export async function embeddable(id: string): Promise<boolean> {
 export async function ingestMotorsport(log: (message: string) => void): Promise<number> {
   log("Fetching the official motorsport channels");
   const feeds = await Promise.all(
-    CHANNELS.map((channel) =>
-      latest(channel).catch((error: Error) => {
-        log(`${channel.name}: ${error.message}`);
+    CHANNELS.map(async (channel) => {
+      const started = Date.now();
+      try {
+        const videos = await within(latest(channel), 90_000, [] as Video[]);
+        log(`${channel.name}: ${videos.length} in ${Math.round((Date.now() - started) / 1000)}s`);
+        return videos;
+      } catch (error) {
+        log(`${channel.name}: ${describeError(error)}`);
         return [] as Video[];
-      }),
-    ),
+      }
+    }),
   );
   const playable = await Promise.all(
     feeds.map(async (videos) => {
@@ -117,6 +130,7 @@ export async function ingestMotorsport(log: (message: string) => void): Promise<
       type: "youtube",
       url: youtubeWatchUrl(v.id),
       youtubeId: v.id,
+      publishedAt: v.published || undefined,
       // After the live channels, before the built-in clips.
       sortOrder: -150_000 + items.length,
     });

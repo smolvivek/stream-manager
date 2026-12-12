@@ -63,12 +63,14 @@ function where({ category, tag, channel, q, quick, favorites, live }: ItemFilter
   return { sql: clauses.length ? `WHERE ${clauses.join(" AND ")}` : "", values };
 }
 
-export function listItems(filters: ItemFilters, offset = 0, limit = 100): ItemPage {
+export function listItems(filters: ItemFilters, offset = 0, limit = 100, newestFirst = false): ItemPage {
   const db = getDb();
   const { sql, values } = where(filters);
   const total = db.prepare(`SELECT COUNT(*) FROM items ${sql}`).pluck().get(...values) as number;
+  // A television wants the latest upload at the top; the web library keeps its curated order.
+  const order = newestFirst ? "publishedAt DESC NULLS LAST, " : "";
   const rows = db
-    .prepare(`SELECT * FROM items ${sql} ORDER BY sortOrder, id LIMIT ? OFFSET ?`)
+    .prepare(`SELECT * FROM items ${sql} ORDER BY ${order}sortOrder, id LIMIT ? OFFSET ?`)
     .all(...values, limit, offset) as Row[];
   return { items: rows.map(toItem), total };
 }
@@ -77,7 +79,7 @@ export function listItems(filters: ItemFilters, offset = 0, limit = 100): ItemPa
 export function listChannels({ category, tag }: ItemFilters): string[] {
   const { sql, values } = where({ category, tag });
   return getDb()
-    .prepare(`SELECT DISTINCT channel FROM items ${sql ? `${sql} AND` : "WHERE"} source IN ('picks', 'motorsport') ORDER BY channel COLLATE NOCASE`)
+    .prepare(`SELECT DISTINCT channel FROM items ${sql ? `${sql} AND` : "WHERE"} source IN ('picks', 'motorsport', 'movies') ORDER BY channel COLLATE NOCASE`)
     .pluck()
     .all(...values) as string[];
 }

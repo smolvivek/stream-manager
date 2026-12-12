@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS items (
   url TEXT NOT NULL,
   youtubeId TEXT,
   durationSeconds INTEGER,
+  publishedAt TEXT,
   isLive INTEGER NOT NULL DEFAULT 0,
   tier TEXT,
   tags TEXT,
@@ -69,6 +70,8 @@ export interface NewItem {
   url: string;
   youtubeId?: string;
   durationSeconds?: number;
+  /** When the video was published, for "newest first" ordering. */
+  publishedAt?: string;
   isLive?: boolean;
   tier?: string;
   tags?: string[];
@@ -84,12 +87,13 @@ export interface NewItem {
 export function upsertItems(db: DB, items: NewItem[]) {
   const statement = db.prepare(`
     INSERT INTO items (id, category, tag, source, title, channel, type, url, youtubeId, durationSeconds,
-      isLive, tier, tags, logo, useProxy, referer, userAgent, playlistId, sortOrder)
+      publishedAt, isLive, tier, tags, logo, useProxy, referer, userAgent, playlistId, sortOrder)
     VALUES (@id, @category, @tag, @source, @title, @channel, @type, @url, @youtubeId, @durationSeconds,
-      @isLive, @tier, @tags, @logo, @useProxy, @referer, @userAgent, @playlistId, @sortOrder)
+      @publishedAt, @isLive, @tier, @tags, @logo, @useProxy, @referer, @userAgent, @playlistId, @sortOrder)
     ON CONFLICT(id) DO UPDATE SET category = excluded.category, tag = excluded.tag, title = excluded.title, channel = excluded.channel, url = excluded.url,
       tier = excluded.tier, tags = excluded.tags, sortOrder = excluded.sortOrder,
-      durationSeconds = COALESCE(excluded.durationSeconds, items.durationSeconds)
+      durationSeconds = COALESCE(excluded.durationSeconds, items.durationSeconds),
+      publishedAt = COALESCE(excluded.publishedAt, items.publishedAt)
   `);
   db.transaction(() => {
     for (const item of items) {
@@ -98,6 +102,7 @@ export function upsertItems(db: DB, items: NewItem[]) {
         channel: item.channel ?? null,
         youtubeId: item.youtubeId ?? null,
         durationSeconds: item.durationSeconds ?? null,
+        publishedAt: item.publishedAt ?? null,
         isLive: item.isLive ? 1 : 0,
         tier: item.tier ?? null,
         tags: item.tags?.length ? JSON.stringify(item.tags) : null,
