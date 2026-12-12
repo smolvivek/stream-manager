@@ -2,25 +2,46 @@
   <img src=".github/banner.png" alt="UHF TV" width="100%">
 </p>
 
-<h3 align="center">Local web TV player. Next.js + SQLite.</h3>
+<h3 align="center">A television for your own library</h3>
 
 <p align="center">
-  <img alt="Next.js" src="https://img.shields.io/badge/NEXT.JS-0a0a09?style=flat-square&logo=nextdotjs&logoColor=f4f4f0">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#sections">Sections</a> ·
+  <a href="#search">Search</a> ·
+  <a href="#keyboard-and-remote">Keyboard</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#self-hosting">Self-hosting</a> ·
+  <a href="#android-tv">Android TV</a> ·
+  <a href="#http-api">API</a>
+</p>
+
+<p align="center">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/NEXT.JS%2016-0a0a09?style=flat-square&logo=nextdotjs&logoColor=f4f4f0">
   <img alt="TypeScript" src="https://img.shields.io/badge/TYPESCRIPT-0a0a09?style=flat-square&logo=typescript&logoColor=f4f4f0">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLITE-0a0a09?style=flat-square&logo=sqlite&logoColor=f4f4f0">
+  <img alt="Docker, amd64 and arm64" src="https://img.shields.io/badge/DOCKER%20AMD64%20%2B%20ARM64-0a0a09?style=flat-square&logo=docker&logoColor=f4f4f0">
   <img alt="Runs locally" src="https://img.shields.io/badge/RUNS-LOCALLY-ff3b1f?style=flat-square&labelColor=0a0a09">
 </p>
 
-UHF TV is a Next.js app that plays video from a local SQLite library in the browser.
+UHF TV is a television you run yourself. It keeps a catalog of videos and live channels in a single
+SQLite file, plays that library in the browser, and serves a native Android TV app that works with a
+remote.
 
-- **Sources:** YouTube, live HLS, M3U playlists, MP4, iframe embeds.
-- **Library:** 50,000+ videos plus live channels, with full-text search.
-- **Playback:** autoplay on launch, auto next, random seek (`S`), keyboard control.
-- **Network:** binds to `127.0.0.1`. No account or telemetry.
+- **Library** — about 56,000 videos across 19 sections, plus ~280 live channels, all searchable.
+- **One search box** — the library first (full text, live channels included), YouTube behind it.
+- **Films** — Bollywood, Tollywood and Hollywood features from channels that hold the rights, read as
+  a release feed.
+- **Sources** — YouTube, live HLS, M3U playlists, MP4, iframe embeds.
+- **Playback** — autoplay, auto next, random tune-in, keyboard control, and a proxy for streams that
+  refuse CORS.
+- **Self-hosted** — one container image, `amd64` and `arm64`, or a Proxmox LXC. No account, no
+  telemetry.
 
-Website: https://uhf-tv.vercel.app
+The website is <https://uhf-tv.vercel.app>.
 
 ## Quick start
+
+Requires Node.js 22 or newer.
 
 ```bash
 git clone https://github.com/smolvivek/uhf-tv.git
@@ -29,46 +50,78 @@ npm install
 npm run dev
 ```
 
-Then open http://127.0.0.1:3456. `npm run build && npm start` for a production build.
+Open <http://127.0.0.1:3456>. The catalogs download on first run and take a few minutes; the
+interface is usable while they do. For a production build:
+
+```bash
+npm run build && npm start
+```
+
+To run it on a machine that is always on, see [self-hosting](#self-hosting).
+
+## How it works
+
+One Next.js process and one SQLite database. The database is the library: every section, channel and
+video is a row in `items`, with an FTS5 trigram index beside it for substring search. Catalogs are
+fetched in the background and written with an upsert, so a refresh never disturbs favourites or
+anything you added by hand.
+
+| Path | Role |
+| --- | --- |
+| `app/api/*` | The HTTP API — [see below](#http-api) |
+| `app/`, `components/` | The web client: section rail, player, inspector |
+| `lib/ingest.ts` | The refresh loop — download, normalise, upsert |
+| `lib/db.ts`, `lib/migrate.ts` | Schema, indexes and in-place migrations |
+| `android-tv/` | The Android TV client (Java, Media3, no UI toolkit) |
 
 ## Sections
 
+Nineteen sections, grouped in the sidebar. Sections that carry tags show them as a second row —
+Films reads **All Films · Bollywood · Tollywood · Hollywood · TV Shows · Documentaries · Anime** —
+and **Live TV** gathers the live channels from every section into one dial of its own.
+
 | Group | Section | Contents |
 | --- | --- | --- |
-| **Style** | Style | How to dress, tailoring, brands and culture, Japanese fashion channels |
+| | Style | How to dress, tailoring, brands and culture, Japanese fashion channels |
 | | Watches & Shoes | Watches, boots and shoes |
-| | Design & Architecture | Buildings, homes, branding, Japanese design channels |
-| **Sport** | Motorsport | Live TV, F1, MotoGP, motocross, rally, endurance, NASCAR and drift |
+| | Design & Architecture | Buildings, homes and interiors, branding, Japanese design channels |
+| **Sport** | Motorsport | Live TV, F1, MotoGP, motocross, rally, endurance, NASCAR, drag and drift |
 | | Boxing & Football | Plus MMA, kickboxing and outdoor sport |
 | | Training | Bodybuilding, calisthenics, mobility, Olympic weightlifting |
 | **Tech** | Making | Workshop builds, machining, electronics, robots |
 | | Science | Physics, chemistry, biology, space |
-| | Code | Programming, systems, security, math |
+| | Code | Programming, systems, security, maths |
 | | AI | Machine learning and data |
 | | Games & Graphics | Game development, demoscene, visual design |
 | | History & Ideas | Computing history, society, business |
-| **Off Duty** | Cartoons | Looney Tunes, Tom and Jerry, Hanna-Barbera, retro and anime channels |
-| | Comedy & Classic TV | |
+| **Off Duty** | Cartoons | Classic toons, 90s action, anime channels |
+| | Comedy & Classic TV | Comedy and Top Gear |
 | | Culture | Arts, comedy, music, film |
-| | Movies, Shows & Anime | A free public-domain shelf, plus the TMDB catalog with a key |
+| | Movies, Shows & Anime | Films, live film channels, TV shows, documentaries, anime, and the TMDB catalog with a key |
 | | 15-Min Breaks | Short films, documentaries, sports highlights |
 | | News | World news |
 | | Ambient / PiP | Cab-view trains, space, nature |
 
-The tech sections and Culture are built from [HackerTube](https://hackertube.org) and
-[TristanTube](https://karpathy.ai/tristan-tube/). See [Catalogs](#catalogs).
+The sidebar also links to [Lulu-fm](https://lulu-fm.vercel.app) (music). The channels behind Style,
+Watches, Design and Training are listed in [`lib/picks.ts`](lib/picks.ts); edit that file to change
+them.
 
-The sidebar also links to [Lulu-fm](https://lulu-fm.vercel.app) (music).
+## Search
 
-The style, design and training channels are listed in [`lib/picks.ts`](lib/picks.ts). Edit that file to change
-them. New uploads are fetched every few hours.
+Press `/` in the browser, or `SEARCH` on the TV app. One box answers both.
 
-## Keys
+`GET /api/search?q=` runs the whole library through the index — live channels included — and lifts
+films to the front. When the library has fewer than twenty answers, YouTube is asked as well and its
+results come back as ordinary, playable items marked as external. The reply says where each answer
+came from: *12 in library · 8 on YouTube*. YouTube results are cached for ten minutes and never
+written to the library.
+
+## Keyboard and remote
 
 | Key | Action |
 | --- | --- |
-| `S` | Tune In: a random item, joined mid-broadcast |
-| `↑` `↓` | Previous / next (previous / next episode for a TMDB show) |
+| `S` | Tune in: a random item, joined mid-broadcast |
+| `↑` `↓` | Previous / next item (previous / next episode for a TMDB show) |
 | `/` | Search |
 | `←` `→` | Back / forward 5 seconds |
 | `J` `L` | Back / forward 10 seconds |
@@ -77,42 +130,61 @@ them. New uploads are fetched every few hours.
 | `F` | Fullscreen |
 | `M` | Mute |
 
-Shortcuts are off while you type. Mute can't reach inside third-party embeds.
+Shortcuts are off while you type. Mute cannot reach inside third-party embeds. Two switches sit
+beside them: **Auto next** (play the next item when one ends) and **Under 20 min** (hide longer
+videos).
 
-- **Auto next** (beside the player): plays the next item when one ends.
-- **Under 20 min** (top bar): hides longer videos.
+## Adding content
 
-## Optional keys
+**Add content** takes a single stream (`hls`, `mp4`, `youtube`, `iframe`), an M3U playlist (a URL or
+pasted text), a YouTube playlist or RSS feed, or a bulk list of links or JSON. Paste a YouTube,
+Vimeo, Dailymotion, Twitch, Reddit or Streamable link with type **Auto** and it plays in that site's
+own player.
 
-Put these in `.env.local` (see [`.env.example`](.env.example)) and restart. The `NEXT_PUBLIC_*` templates are
-baked in at build time, so with `npm start` run `npm run build` again.
+If an HLS or MP4 stream is blocked by CORS, use **Play through proxy**. A per-stream `Referer` and
+`User-Agent` can be set while adding it. Embeds are sandboxed; the shield button turns that off for a
+player you trust.
 
-| Variable | What it does |
+## Catalogs
+
+Catalogs are downloaded on first run and refreshed from **Settings → Refresh** or `npm run ingest`.
+Favourites and anything you added are kept.
+
+| Source | What it adds |
 | --- | --- |
-| `TMDB_API_KEY` | Turns on the TMDB catalog in Movies, Shows & Anime |
-| `NEXT_PUBLIC_MOVIE_EMBED_TEMPLATE`, `NEXT_PUBLIC_TV_EMBED_TEMPLATE` | Default player URLs for TMDB titles (also editable in Settings) |
-| `YOUTUBE_API_KEY` | Imports whole YouTube playlists instead of the latest 15 |
+| [TristanTube](https://karpathy.ai/tristan-tube/) | ~47,000 videos, read from the site's `videos.json` and filed into sections by channel (`lib/tech-sections.ts`) |
+| [HackerTube](https://hackertube.org) | ~6,500 videos, from its official export (ODC-By 1.0, credit HackerTube) |
+| Curated channels (`lib/picks.ts`) | 80 channels across style, watches, design and training; newest uploads every few hours |
+| Motorsport (`lib/motorsport.ts`) | The newest uploads from 28 series' own YouTube channels, for events no TV channel carries |
+| Films (`lib/movies.ts`) | Nine rights-holding film channels — Shemaroo, Goldmines, Rajshri, Ultra, Aditya, Volga, SriBalaji, FREE MOVIES and GhostHouse — with trailers, songs and clips filtered out |
+| Live channels (`lib/iptv.ts`) | 63 hand-picked channels from [iptv-org](https://github.com/iptv-org/iptv) plus its sport, films and kids lists; every channel is tested on refresh and dropped if it does not answer |
 
-## Install as a desktop app
+Anything else: **Add content → M3U** with any iptv-org playlist URL.
 
-With the server running, open http://127.0.0.1:3456, then:
+## Configuration
 
-- **Brave**: menu → Save and share → Install page as app.
-- **Safari**: File → Add to Dock.
+Copy `.env.example` to `.env.local` and restart. Values prefixed `NEXT_PUBLIC_` are baked in at build
+time, so rebuild after changing them.
 
-The installed app gets its own window and Dock icon. It still needs the server running; if it isn't, the app
-shows a "No signal" screen and reconnects by itself.
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `UHF_ALLOWED_HOSTS` | localhost only | Hostnames the API answers to, comma separated. `*` accepts any, on a network you trust. |
+| `UHF_DATA_DIR` | `./data` | Where `library.db` lives. |
+| `TMDB_API_KEY` | — | Enables the TMDB catalog in Movies, Shows & Anime. |
+| `NEXT_PUBLIC_MOVIE_EMBED_TEMPLATE` | — | Player URL for TMDB films. Placeholders: `{id}`, `{imdb}`. |
+| `NEXT_PUBLIC_TV_EMBED_TEMPLATE` | — | Player URL for TMDB shows. Placeholders: `{id}`, `{imdb}`, `{season}`, `{episode}`. |
+| `YOUTUBE_API_KEY` | — | Imports whole YouTube playlists instead of the latest 15 videos. |
 
-### Start at login (macOS)
+## Self-hosting
 
-`./scripts/autostart.sh install` runs the server in the background every time you log in;
-`./scripts/autostart.sh remove` undoes it. It serves the built app, so after changing code run `npm run build`.
+The server listens on `0.0.0.0` inside a container or LXC and answers only the hostnames named in
+`UHF_ALLOWED_HOSTS`. There is no login, so that list is what keeps another website's page from
+reading the API through your browser. Leave it out and the API answers `localhost` only: the page
+loads and the lists stay empty, and the 403 it returns names the hostname to add.
 
-## Self-host it
+### Docker
 
-The library wants a machine that is always on. The image keeps the database in a volume, listens on
-`0.0.0.0`, and answers only the hostnames you name in `UHF_ALLOWED_HOSTS` — there is no login, so a
-listed address is what keeps another website's page from reading the API through your browser.
+The image is published for **linux/amd64** and **linux/arm64**:
 
 ```bash
 docker run -d --name uhf-tv --restart unless-stopped \
@@ -127,97 +199,113 @@ Or with the included [`docker-compose.yml`](docker-compose.yml):
 UHF_ALLOWED_HOSTS="$(hostname -I | awk '{print $1}')" docker compose up -d
 ```
 
-Open `http://<server>:3456` in any browser on the network, and put the same address into the TV app.
-The database lives in `/data/library.db` inside the volume and survives updates; the first catalog
-download takes a few minutes in the background.
+To build from a checkout instead, uncomment `build: .` in the compose file or run
+`docker build -t uhf-tv .`.
 
-Leave `UHF_ALLOWED_HOSTS` out and the API answers `localhost` only: the page loads and the lists
-stay empty. The 403 it returns names the hostname to add.
+### Proxmox VE
 
-**Proxmox VE** — one command on the host, which creates a Debian LXC and installs the app inside:
+One command on the Proxmox host creates an unprivileged Debian LXC and installs the app inside:
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/smolvivek/uhf-tv/main/packaging/proxmox/uhf-tv-proxmox.sh)"
 ```
 
 It works out the container's address while it installs, writes it into the service's
-`UHF_ALLOWED_HOSTS`, and prints it when it finishes. Variables (storage, cores, memory, branch,
-extra hostnames, unattended): [`packaging/README.md`](packaging/README.md).
+`UHF_ALLOWED_HOSTS`, and prints it when it finishes. Run inside a Debian container or VM instead and
+it installs in place. Variables (storage, cores, memory, branch, extra hostnames, unattended) are in
+[`packaging/README.md`](packaging/README.md).
 
-Data lives in `/data/library.db`, or `/var/lib/uhf-tv/library.db` on Proxmox, and survives updates.
+### Keeping the data
 
-## Watch on your phone
+The library lives in `/data/library.db` — `/var/lib/uhf-tv/library.db` on Proxmox — outside the
+source tree, so an update never touches it. Re-running the installer, or pulling a new image,
+replaces the code and leaves the data where it is. To back it up, stop the server and copy that file.
 
-With [Tailscale](https://tailscale.com) on both the computer and the phone, the app can be reached privately
-from anywhere, as long as the computer is awake.
+## Other screens
 
-1. In `.env.local`, set `UHF_ALLOWED_HOSTS` to the computer's Tailscale name, such as `my-mac.tail1234.ts.net`.
-2. Restart the app, then run `tailscale serve --bg --https=3456 http://127.0.0.1:3456`.
-3. On the phone, open `https://my-mac.tail1234.ts.net:3456`. On iOS, Share → Add to Home Screen.
+The web client is a PWA: the browser's own menu installs it as a desktop app (Brave: *Install page
+as app*, Safari: *Add to Dock*, iOS: **Add to Home Screen**), and it shows "No signal" while the
+server is off. On macOS, `./scripts/autostart.sh install` starts the server at login.
 
-Use `serve`, never `funnel`: `funnel` would put the app on the public internet.
+A phone or a TV in another house reaches the same server over [Tailscale](https://tailscale.com):
+serve it on the tailnet (`tailscale serve`, never `funnel`), add the tailnet name to
+`UHF_ALLOWED_HOSTS`, and open it there.
 
-## Watch on an Android TV
+## Android TV
 
-There is a TV app in [`android-tv`](android-tv): full screen, channel numbers, and a remote that
-changes sections and channels the way a television does. It is a companion — it reads the library
-from this server, so anything you add here shows up there.
+The client lives in [`android-tv`](android-tv): full screen, a section rail, channel numbers and a
+remote that behaves like a television. Every release is a signed APK on the
+[releases page](https://github.com/smolvivek/uhf-tv/releases); the current one is **0.3.0** and it
+runs on Android 5.0 and newer.
 
-```bash
-cd android-tv
-./gradlew :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
+**Install.** Put `app-release.apk` on the TV (Downloader, a USB stick, or `adb install -r`), open it
+and enter the server's address — for example `http://192.168.1.246:3456`. That address has to appear
+in the server's `UHF_ALLOWED_HOSTS` if you set one.
 
-The TV app opens on **Live TV**, which gathers the live channels from every section.
+**It is a companion, not a second library.** The app reads `/api/library` for the sections,
+`/api/items` for what is in them and `/api/search` for the search box, then plays what you choose.
+Add a source, a film channel or a tag on the server and it appears on the TV without a new APK.
 
-Then enter this server's address on the TV. The server only answers to addresses listed in
-`UHF_ALLOWED_HOSTS`, so that address has to be in it. See [`android-tv/README.md`](android-tv/README.md)
-for setup at home, from another house, and the remote map.
+| Button | Browse | Playing |
+| --- | --- | --- |
+| `↑` `↓` | Move through channels | Next / previous channel |
+| `←` `→` | Move along sections and tags | Back / forward 10 seconds |
+| `OK` | Play the highlighted channel | Show or hide the on-screen display |
+| `CH+` `CH-` · `PAGE±` | Previous / next section | Next / previous channel |
+| `SEARCH` | Search the library and YouTube | — |
+| `II` (play/pause) | — | Pause / resume |
+| `BACK` | Exit | Back to the library |
+| `MENU` | Server settings | Server settings |
 
-## Adding content
+Some firmwares (Xiaomi Mi TV among them) keep `CH+`/`CH-` for their own tuner; `PAGE±` and the D-pad
+do the same thing. Build instructions, the full remote map and the code layout are in
+[`android-tv/README.md`](android-tv/README.md).
 
-Paste a YouTube, Vimeo, Dailymotion, Twitch, Reddit or Streamable link with type **Auto** and it plays in that
-site's own player.
+## HTTP API
 
-**Add content** takes a single stream (`hls`, `mp4`, `youtube`, `iframe`), an M3U playlist (URL or pasted),
-a YouTube playlist or RSS feed, or a bulk list of links / JSON.
+Every client — the web app and the TV app alike — is a consumer of this. Responses are JSON.
 
-If an HLS or MP4 stream is blocked by CORS, use "Play through proxy". Per-stream `Referer` and `User-Agent`
-can be set when adding it. Embeds are sandboxed; the shield button turns that off for a player you trust.
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/library` | Sections, labels, groups, tags and counts |
+| `GET /api/items?category&tag&channel&q&order&limit&offset` | The items in a section; `order=newest` sorts by upload date, `q=` searches |
+| `POST /api/items` | Add one stream |
+| `GET` `PATCH` `DELETE /api/items/:id` | Read one, mark favourite / proxy / sandbox, or delete it |
+| `GET /api/search?q=` | The library, then YouTube |
+| `POST /api/import`, `/api/import/bulk`, `/api/import/youtube` | M3U, bulk links, YouTube playlists |
+| `GET` `POST /api/ingest/curations` | Refresh the catalogs |
+| `GET /api/playlists`, `DELETE /api/playlists/:id` | Playlists built by an import |
+| `GET /api/now` | What is playing, for the desktop pet |
+| `GET /api/proxy?url=&referer=&ua=` | Fetch a stream or manifest that refuses CORS |
+| `GET /api/tmdb/search?q=`, `GET /api/tmdb/tv/:id` | TMDB lookups, with a key |
 
-## Catalogs
+## Security model
 
-Downloaded automatically the first time the app runs. To refresh them, use Settings → Refresh or `npm run ingest`;
-your favorites are kept.
+UHF TV is built for a home network or a Tailscale tailnet, not the public internet.
 
-- **[TristanTube](https://karpathy.ai/tristan-tube/)** (about 47,000 videos): Tristan's channel list, read from the
-  site's `videos.json`. Sorted into sections by channel, in [`lib/tech-sections.ts`](lib/tech-sections.ts).
-- **[HackerTube](https://hackertube.org)** (about 6,500 videos): sorted by its own subject areas. Read from the [official data export](https://hackertube.org/data) (ODC-By 1.0,
-  credit HackerTube).
-- **Race videos**: the newest uploads from 26 series' own YouTube channels, for events no TV channel carries,
-  refreshed each time the app starts. See `lib/motorsport.ts`.
-- **Live channels** from [iptv-org](https://github.com/iptv-org/iptv): a hand-picked list of free channels in
-  `lib/iptv.ts`. Each is tested on refresh and dropped if it doesn't answer. For more, use
-  Add content → M3U with any iptv-org playlist URL.
+- It binds `127.0.0.1` by default. The container and LXC listen on `0.0.0.0` and are meant to sit
+  behind your router.
+- Requests carrying a foreign `Host` header, or made cross-site from another page, are refused with
+  403.
+- `/api/proxy` refuses loopback, link-local and metadata addresses: every address a hostname
+  resolves to is checked, and each redirect is checked before it is followed. Private LAN ranges stay
+  allowed, because an IPTV playlist on the network is a normal source.
+- Proxied content is served with `Content-Security-Policy: sandbox` and `nosniff`, and embeds load in
+  a sandboxed iframe unless you turn that off for a player you trust.
+
+There is no authentication. Keep the port on a network you trust, or put it behind Tailscale.
 
 ## Data
 
-Everything is in `data/library.db` (SQLite). To back it up, stop the app and copy `data/`.
-Streams you added to the older `data/streams.json` are imported on first run; that file is left as it was.
-
-## Local only
-
-The server listens on `127.0.0.1` and the API rejects cross-site requests, and any hostname that isn't local or
-listed in `UHF_ALLOWED_HOSTS`.
-The proxy fetches any http(s) URL except loopback and link-local addresses, so do not expose this
-app to the public internet.
+Everything is in `data/library.db` (SQLite, WAL mode). Streams added to the older
+`data/streams.json` are imported on first run; that file is left as it was.
 
 Only add streams you have the right to watch.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The system design and categories are fixed; additions follow them.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The system design and the sections are fixed;
+additions follow them.
 
 ## License
 
