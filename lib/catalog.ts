@@ -156,7 +156,10 @@ export const VIEWS: View[] = [
     group: "Off Duty",
     label: "Movies, Shows & Anime",
     tags: [
-      { id: "movie", label: "Movies" },
+      { id: "movie", label: "All Films" },
+      { id: "bollywood", label: "Bollywood" },
+      { id: "tollywood", label: "Tollywood" },
+      { id: "hollywood", label: "Hollywood" },
       { id: "tv", label: "TV Shows" },
       { id: "documentary", label: "Documentaries" },
       { id: "anime", label: "Anime" },

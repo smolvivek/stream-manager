@@ -1,11 +1,19 @@
 import { getDb, upsertItems, type NewItem } from "./db";
 import { ingestIptv } from "./iptv";
 import { ingestMotorsport } from "./motorsport";
+import { ingestMovies } from "./movies";
 import { ingestPicks } from "./picks";
 import { sectionForArea, sectionForChannel, type TechSection } from "./tech-sections";
 import { youtubeWatchUrl } from "./youtube";
 
-export const CURATION_SOURCES = ["hackertube", "tristantube", "iptv", "motorsport", "picks"] as const;
+export const CURATION_SOURCES = [
+  "hackertube",
+  "tristantube",
+  "iptv",
+  "motorsport",
+  "picks",
+  "movies",
+] as const;
 export type CurationSource = (typeof CURATION_SOURCES)[number];
 
 /**
@@ -104,7 +112,7 @@ export function curationStats() {
   return getDb()
     .prepare(
       `SELECT source, COUNT(*) AS total FROM items
-       WHERE source IN ('hackertube', 'tristantube', 'iptv', 'motorsport', 'picks') GROUP BY source ORDER BY source`,
+       WHERE source IN ('hackertube', 'tristantube', 'iptv', 'motorsport', 'picks', 'movies') GROUP BY source ORDER BY source`,
     )
     .all() as { source: CurationSource; total: number }[];
 }
@@ -137,7 +145,8 @@ async function run(sources: readonly CurationSource[], log: Log): Promise<Ingest
         source === "iptv" ? await ingestIptv(log)
         : source === "motorsport" ? await ingestMotorsport(log)
         : source === "picks" ? await ingestPicks(log)
-        : await ingestVideos(source, log);
+        : source === "movies" ? await ingestMovies(log)
+        : await ingestVideos(source as VideoSource, log);
       result[source] = { count };
       log(`${source}: ${count} saved`);
     } catch (error) {
