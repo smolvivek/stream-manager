@@ -20,8 +20,8 @@ android {
         applicationId = "com.github.smolvivek.uhf"
         minSdk = 21
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     signingConfigs {

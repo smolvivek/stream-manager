@@ -52,6 +52,14 @@ final class Ui {
         return view;
     }
 
+    /** A filled shape with rounded corners. */
+    static GradientDrawable rounded(Context c, int color, float radiusDp) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(c, radiusDp));
+        return shape;
+    }
+
     /** Faint rule under the header, as in the web layout. */
     static GradientDrawable hairline(Context c, int color) {
         GradientDrawable line = new GradientDrawable();
@@ -62,12 +70,8 @@ final class Ui {
 
     private static StateListDrawable chipBackground(Context c) {
         StateListDrawable states = new StateListDrawable();
-        GradientDrawable focused = new GradientDrawable();
-        focused.setColor(WHITE);
-        states.addState(new int[]{android.R.attr.state_focused}, focused);
-        GradientDrawable active = new GradientDrawable();
-        active.setColor(PANEL);
-        states.addState(new int[]{android.R.attr.state_selected}, active);
+        states.addState(new int[]{android.R.attr.state_focused}, rounded(c, WHITE, 999));
+        states.addState(new int[]{android.R.attr.state_selected}, rounded(c, PANEL, 999));
         states.addState(new int[]{}, new GradientDrawable());
         return states;
     }
@@ -84,9 +88,8 @@ final class Ui {
 
     static StateListDrawable rowBackground(Context c) {
         StateListDrawable states = new StateListDrawable();
-        GradientDrawable selected = new GradientDrawable();
-        selected.setColor(WHITE);
-        states.addState(new int[]{android.R.attr.state_selected}, selected);
+        states.addState(new int[]{android.R.attr.state_selected}, rounded(c, WHITE, 8));
+        states.addState(new int[]{android.R.attr.state_focused}, rounded(c, 0x14F4F4F0, 8));
         states.addState(new int[]{}, new GradientDrawable());
         return states;
     }
