@@ -34,10 +34,25 @@ CORES="${CORES:-2}"
 RAM="${RAM:-2048}"
 DISK="${DISK:-8}"
 BRIDGE="${BRIDGE:-vmbr0}"
-STORAGE="${STORAGE:-local-lvm}"
-TEMPLATE_STORAGE="${TEMPLATE_STORAGE:-local}"
 DATA_DIR="/var/lib/uhf-tv"
 APP_DIR="/opt/uhf-tv"
+
+# Where the container's disk and the Debian template go. local-lvm and local are the usual pair, but
+# a single-disk host keeps both on one `local` dir storage, so ask Proxmox what is actually there
+# rather than guessing and failing at `pct create`.
+pick_storage() {
+  local content="$1" preferred="$2" names
+  names="$(pvesm status --content "$content" 2>/dev/null | awk 'NR > 1 && $3 == "active" {print $1}')"
+  if grep -qx "$preferred" <<<"$names"; then
+    echo "$preferred"
+  elif [[ -n "$names" ]]; then
+    head -1 <<<"$names"
+  else
+    echo "$preferred"
+  fi
+}
+STORAGE="${STORAGE:-$(pick_storage images local-lvm)}"
+TEMPLATE_STORAGE="${TEMPLATE_STORAGE:-$(pick_storage vztmpl local)}"
 INSIDE=0
 UNATTENDED="${UNATTENDED:-0}"
 ALLOW_ANY_HOST="${ALLOW_ANY_HOST:-0}"
