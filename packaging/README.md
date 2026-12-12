@@ -93,19 +93,28 @@ leaves the library alone.
 
 ## Proxmox community scripts
 
-`packaging/proxmox/ct/uhf-tv.sh` and `packaging/proxmox/install/uhf-tv-install.sh` are the same
-install written against the [community-scripts](https://community-scripts.org) framework
-(`build.func`, `setup_nodejs`, `$FUNCTIONS_FILE_PATH`).
+`packaging/proxmox/` mirrors the [community-scripts](https://community-scripts.org) layout, ready to
+drop into a fork of [DevScripts](https://github.com/community-scripts/DevScripts):
 
-They are for later. Per that project's CONTRIBUTING, **new scripts go to
-[DevScripts](https://github.com/community-scripts/DevScripts) first** — a PR with a new script
+| File | What it is |
+| --- | --- |
+| `ct/uhf-tv.sh` | Container creation and `update_script()` |
+| `install/uhf-tv-install.sh` | The install itself |
+| `json/uhf-tv.json` | The metadata the website generator reads |
+
+Per that project's CONTRIBUTING, **new scripts go to DevScripts first** — a PR with a new script
 against ProxmoxVE is closed without review — and they are promoted to ProxmoxVE once tested there.
-The one-shot script above is the one to use before any of that: it depends on nothing.
+The one-shot script above is what to use before that: it depends on nothing.
 
-Two things that will come up when this is submitted:
+Three things that shaped these files:
 
-- The script installs from `archive/<sha>.tar.gz` of the default branch because this repository has
-  no source releases yet. Once it has version tags, `fetch_and_deploy_gh_release` and
-  `check_for_gh_release` can take over, which is what the framework expects.
-- The website's generator wants an `app_vars` record (a PocketBase entry) for any promptable
-  variable. There are none here — nothing is asked at install time.
+- **No releases to track.** The only GitHub releases here are Android TV APKs, so the scripts use
+  `fetch_and_deploy_gh_branch` and `check_for_gh_branch`, which is the framework's path for a
+  repository that ships from a branch. Source releases would let `fetch_and_deploy_gh_release` take
+  over.
+- **`var_arm64=yes`.** The server is Node with one native module (`better-sqlite3`), which publishes
+  arm64 prebuilds and compiles from source otherwise; `build-essential` and `python3` are installed
+  for that reason.
+- **One promptable value.** `var_uhf_hosts` replaces the hostnames the installer works out for
+  itself, for an address it cannot guess. It is declared in the JSON as `app_vars` so an unattended
+  deployment can set it.

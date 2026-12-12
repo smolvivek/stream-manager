@@ -1,0 +1,57 @@
+{
+  "name": "UHF TV",
+  "slug": "uhf-tv",
+  "categories": [13],
+  "date_created": "2026-12-12",
+  "type": "ct",
+  "updateable": true,
+  "privileged": false,
+  "interface_port": 3456,
+  "documentation": "https://github.com/smolvivek/uhf-tv/blob/main/README.md",
+  "website": "https://uhf-tv.vercel.app",
+  "repository": "https://github.com/smolvivek/uhf-tv",
+  "architectures": ["amd64", "arm64"],
+  "platforms": ["pve"],
+  "logo": "https://raw.githubusercontent.com/smolvivek/uhf-tv/main/public/icon-512.png",
+  "description": "UHF TV is a self-hosted television for your own library. It keeps videos and live IPTV channels in a single SQLite file, plays them in the browser with a channel-style interface, and serves a native Android TV app that works with a remote. Catalogs are downloaded on first start and refreshed on demand.",
+  "install_methods": [
+    {
+      "type": "default",
+      "script": "ct/uhf-tv.sh",
+      "config_path": "/opt/uhf-tv.env",
+      "resources": {
+        "cpu": 2,
+        "ram": 2048,
+        "hdd": 8,
+        "os": "Debian",
+        "version": "13"
+      }
+    }
+  ],
+  "default_credentials": {
+    "username": null,
+    "password": null
+  },
+  "app_vars": [
+    {
+      "name": "var_uhf_hosts",
+      "label": "Extra hostnames",
+      "type": "text",
+      "default": ""
+    }
+  ],
+  "notes": [
+    {
+      "text": "There is no login. The API answers only the hostnames in UHF_ALLOWED_HOSTS, which the installer fills in with the container's own address and name; put it on a network you trust, or behind Tailscale.",
+      "type": "warning"
+    },
+    {
+      "text": "The catalogs — public YouTube playlists and iptv-org live channels — download on first start and take a few minutes. The interface is usable while they do.",
+      "type": "info"
+    },
+    {
+      "text": "The Android TV client is a separate APK from the project's releases page; it is not installed in the container.",
+      "type": "info"
+    }
+  ]
+}
