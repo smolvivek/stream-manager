@@ -320,15 +320,16 @@ done
 ok "Container up with network"
 
 info "Installing inside the container (a few minutes)"
-# `bash -c "$(curl ...)"` leaves $0 as "bash", so there is no file to push. Fetch the same script
-# inside the container instead, at the branch or commit it was started from.
+# `bash -c "$(curl ...)"` leaves $0 as "bash", so there is no file to push. The host fetches the
+# script instead — a fresh Debian template has no curl yet, which is the first thing the script
+# itself installs.
 if [[ -f "$0" ]]; then
   pct push "$CTID" "$0" /root/uhf-tv-proxmox.sh --perms 755
 else
   script_url="https://raw.githubusercontent.com/${REPO}/${REF}/packaging/proxmox/uhf-tv-proxmox.sh"
-  pct exec "$CTID" -- bash -c \
-    "curl -fsSL '${script_url}' -o /root/uhf-tv-proxmox.sh && chmod 755 /root/uhf-tv-proxmox.sh" ||
-    die "could not fetch ${script_url} inside the container."
+  curl -fsSL "$script_url" | pct exec "$CTID" -- tee /root/uhf-tv-proxmox.sh >/dev/null ||
+    die "could not fetch ${script_url}."
+  pct exec "$CTID" -- chmod 755 /root/uhf-tv-proxmox.sh
 fi
 pct exec "$CTID" -- bash /root/uhf-tv-proxmox.sh --inside --yes
 
