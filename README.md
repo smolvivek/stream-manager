@@ -175,17 +175,6 @@ time, so rebuild after changing them.
 | `NEXT_PUBLIC_TV_EMBED_TEMPLATE` | — | Player URL for TMDB shows. Placeholders: `{id}`, `{imdb}`, `{season}`, `{episode}`. |
 | `YOUTUBE_API_KEY` | — | Imports whole YouTube playlists instead of the latest 15 videos. |
 
-### Install as a desktop app
-
-With the server running, open <http://127.0.0.1:3456>, then **Brave**: menu → Save and share →
-Install page as app, or **Safari**: File → Add to Dock. The installed app gets its own window and
-icon, and needs the server running; without it, it shows a "No signal" screen and reconnects by
-itself.
-
-On macOS, `./scripts/autostart.sh install` starts the server at login and
-`./scripts/autostart.sh remove` undoes it. It serves the built app, so run `npm run build` after
-changing code.
-
 ## Self-hosting
 
 The server listens on `0.0.0.0` inside a container or LXC and answers only the hostnames named in
@@ -232,16 +221,15 @@ The library lives in `/data/library.db` — `/var/lib/uhf-tv/library.db` on Prox
 source tree, so an update never touches it. Re-running the installer, or pulling a new image,
 replaces the code and leaves the data where it is. To back it up, stop the server and copy that file.
 
-## Watch on your phone
+## Other screens
 
-With [Tailscale](https://tailscale.com) on both machines the app is reachable from anywhere, as long
-as the server is awake.
+The web client is a PWA: the browser's own menu installs it as a desktop app (Brave: *Install page
+as app*, Safari: *Add to Dock*, iOS: **Add to Home Screen**), and it shows "No signal" while the
+server is off. On macOS, `./scripts/autostart.sh install` starts the server at login.
 
-1. Set `UHF_ALLOWED_HOSTS` to the machine's Tailscale name, such as `my-mac.tail1234.ts.net`.
-2. Restart, then run `tailscale serve --bg --https=3456 http://127.0.0.1:3456`.
-3. On the phone open `https://my-mac.tail1234.ts.net:3456`; on iOS, **Share → Add to Home Screen**.
-
-Use `serve`, never `funnel` — `funnel` would put the app on the public internet.
+A phone or a TV in another house reaches the same server over [Tailscale](https://tailscale.com):
+serve it on the tailnet (`tailscale serve`, never `funnel`), add the tailnet name to
+`UHF_ALLOWED_HOSTS`, and open it there.
 
 ## Android TV
 
