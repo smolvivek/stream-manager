@@ -1,4 +1,6 @@
 import { getDb, upsertItems, type NewItem } from "./db";
+import { describeError } from "./errors";
+import { limited, within } from "./limit";
 import { embeddable } from "./motorsport";
 import type { CategoryId } from "./types";
 import { youtubeWatchUrl } from "./youtube";
@@ -100,10 +102,12 @@ const decode = (value: string) =>
     .replace(/&amp;/g, "&");
 
 async function feed(playlistId: string) {
-  const response = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`, {
-    signal: AbortSignal.timeout(20_000),
-    cache: "no-store",
-  });
+  const response = await limited(() =>
+    fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`, {
+      signal: AbortSignal.timeout(20_000),
+      cache: "no-store",
+    }),
+  );
   if (!response.ok) throw new Error(`${response.status}`);
   return [...(await response.text()).matchAll(/<entry>([\s\S]*?)<\/entry>/g)].flatMap(([, entry]) => {
     const id = entry.match(/<yt:videoId>([\w-]{11})</)?.[1];
@@ -127,7 +131,7 @@ export async function ingestPicks(log: (message: string) => void): Promise<numbe
           .catch(() => pause(2000).then(() => feed(id)))
           .catch(() => pause(6000).then(() => feed(id)))
           .catch((error: Error) => {
-            log(`${name}: ${error.message}`);
+            log(`${name}: ${describeError(error)}`);
             return [];
           }),
       ),
@@ -142,7 +146,17 @@ export async function ingestPicks(log: (message: string) => void): Promise<numbe
   // A few channels at a time: asking for all of them at once makes the requests fail.
   const lists: Awaited<ReturnType<typeof videosFrom>>[] = [];
   for (let i = 0; i < CHANNELS.length; i += 3) {
-    lists.push(...(await Promise.all(CHANNELS.slice(i, i + 3).map(videosFrom))));
+    const batch = CHANNELS.slice(i, i + 3);
+    lists.push(
+      ...(await Promise.all(
+        batch.map(async (channel) => {
+          const started = Date.now();
+          const videos = await within(videosFrom(channel), 120_000, []);
+          log(`${channel[0]}: ${videos.length} in ${Math.round((Date.now() - started) / 1000)}s`);
+          return videos;
+        }),
+      )),
+    );
     await pause(300);
   }
 
@@ -165,6 +179,7 @@ export async function ingestPicks(log: (message: string) => void): Promise<numbe
         type: "youtube",
         url: youtubeWatchUrl(video.id),
         youtubeId: video.id,
+        publishedAt: video.published || undefined,
         // Ahead of the live channels and built-in clips.
         sortOrder: -1_000_000 + items.length,
       });
