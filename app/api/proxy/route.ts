@@ -1,3 +1,4 @@
+import { BlockedUrlError, UpstreamError, fetchUpstream } from "@/lib/fetch-upstream";
 import { rewriteManifest } from "@/lib/proxy-url";
 import { isHttpUrl } from "@/lib/validate";
 
@@ -22,38 +23,37 @@ export async function GET(request: Request) {
   const userAgent = query.get("ua") ?? undefined;
   if (!isHttpUrl(target)) return fail("Missing or invalid url parameter.", 400);
 
-  const headers = new Headers({
+  const headers: Record<string, string> = {
     "User-Agent": userAgent || DEFAULT_UA,
     "Accept-Encoding": "identity",
     Accept: "*/*",
-  });
+  };
   const range = request.headers.get("range");
-  if (range) headers.set("Range", range);
+  if (range) headers.Range = range;
+  if (referer) headers.Referer = referer;
 
   // The timeout covers connecting only; long segment or file downloads keep going.
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), 20000);
   let upstream: Response;
+  let finalUrl: URL;
   try {
-    if (referer) {
-      headers.set("Referer", referer);
-    }
-    upstream = await fetch(target, {
+    ({ response: upstream, url: finalUrl } = await fetchUpstream(target, {
       headers,
-      cache: "no-store",
       signal: AbortSignal.any([request.signal, timeout.signal]),
-    });
-  } catch {
-    return fail("Upstream request failed.", 502);
+    }));
+  } catch (error) {
+    // A URL that points back at this machine, or at the metadata service, is the caller's mistake.
+    if (error instanceof BlockedUrlError) return fail(error.message, 400);
+    if (!(error instanceof UpstreamError)) return fail("Upstream request failed.", 502);
+    return fail(error.message, 502);
   } finally {
     clearTimeout(timer);
   }
 
   const contentType = upstream.headers.get("content-type") ?? "application/octet-stream";
   const out = new Headers({ ...SAFETY_HEADERS, "Content-Type": contentType, "Cache-Control": "no-store" });
-  const copy = ["accept-ranges", "content-range"];
-  if (!upstream.headers.get("content-encoding")) copy.push("content-length");
-  for (const name of copy) {
+  for (const name of ["accept-ranges", "content-range", "content-length"]) {
     const value = upstream.headers.get(name);
     if (value) out.set(name, value);
   }
@@ -82,7 +82,7 @@ export async function GET(request: Request) {
       }
       chunks.push(value);
     }
-    const body = rewriteManifest(Buffer.concat(chunks).toString("utf8"), upstream.url, {
+    const body = rewriteManifest(Buffer.concat(chunks).toString("utf8"), finalUrl.toString(), {
       referer,
       userAgent,
     });

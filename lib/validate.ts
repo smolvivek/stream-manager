@@ -12,6 +12,17 @@ export function isHttpUrl(value: string): boolean {
   }
 }
 
+/**
+ * The proxy fetches whatever URL it is handed, so it must not be a way to reach loopback or
+ * link-local addresses — cloud metadata (169.254.169.254) above all. Private LAN ranges stay
+ * allowed on purpose: an IPTV playlist on the local network is a normal source.
+ *
+ * This is only the shape of the URL and the names refused outright; a hostname is cleared for real
+ * once it is resolved, by lib/fetch-upstream.ts, which connects to the address it checked. The
+ * list itself lives in lib/net-guard.ts.
+ */
+export { isFetchableUrl as isProxyableUrl } from "./net-guard";
+
 export const text = (value: unknown, max = 500) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
 export const fail = (error: string, status = 400) => Response.json({ error }, { status });

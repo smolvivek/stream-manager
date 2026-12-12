@@ -108,6 +108,32 @@ shows a "No signal" screen and reconnects by itself.
 `./scripts/autostart.sh install` runs the server in the background every time you log in;
 `./scripts/autostart.sh remove` undoes it. It serves the built app, so after changing code run `npm run build`.
 
+## Self-host it
+
+The library wants a machine that is always on. The image keeps the database in a volume, listens on
+`0.0.0.0`, and answers only the hostnames you name in `UHF_ALLOWED_HOSTS` — there is no login, so a
+listed address is what keeps another website's page from reading the API through your browser.
+
+```bash
+docker run -d --name uhf-tv --restart unless-stopped \
+  -p 3456:3456 -v uhf-data:/data \
+  -e UHF_ALLOWED_HOSTS="$(hostname -I | awk '{print $1}')" \
+  ghcr.io/smolvivek/uhf-tv:latest
+```
+
+Or with the included [`docker-compose.yml`](docker-compose.yml):
+
+```bash
+UHF_ALLOWED_HOSTS="$(hostname -I | awk '{print $1}')" docker compose up -d
+```
+
+Open `http://<server>:3456` in any browser on the network, and put the same address into the TV app.
+The database lives in `/data/library.db` inside the volume and survives updates; the first catalog
+download takes a few minutes in the background.
+
+Leave `UHF_ALLOWED_HOSTS` out and the API answers `localhost` only: the page loads and the lists
+stay empty. The 403 it returns names the hostname to add.
+
 ## Watch on your phone
 
 With [Tailscale](https://tailscale.com) on both the computer and the phone, the app can be reached privately
@@ -172,7 +198,8 @@ Streams you added to the older `data/streams.json` are imported on first run; th
 
 The server listens on `127.0.0.1` and the API rejects cross-site requests, and any hostname that isn't local or
 listed in `UHF_ALLOWED_HOSTS`.
-The proxy will fetch any http(s) URL, so do not expose this app to a network.
+The proxy fetches any http(s) URL except loopback and link-local addresses, so do not expose this
+app to the public internet.
 
 Only add streams you have the right to watch.
 
